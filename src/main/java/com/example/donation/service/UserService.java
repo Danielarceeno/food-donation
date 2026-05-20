@@ -52,15 +52,15 @@ public class UserService {
     private String uploadDir;
 
     public UserResponseDTO createUser(@Valid UserRequestDTO dto) {
-        if (dto.getSenha() == null || dto.getSenha().isBlank()) {
-            throw new IllegalArgumentException("Senha é obrigatória");
-        }
         userRepository.findByEmail(dto.getEmail()).ifPresent(user -> {
             throw new EmailAlreadyExistsException(dto.getEmail());
         });
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth.getAuthorities().stream()
-            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        boolean isAdmin = auth != null &&
+            auth.isAuthenticated() &&
+            auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
         if (dto.getTipo() == UserType.ADMIN && !isAdmin) {
             throw new SecurityException("Apenas ADMIN pode criar usuário ADMIN.");
@@ -81,7 +81,9 @@ public class UserService {
     public UserResponseDTO updateUser(Long id, UserRequestDTO dto) {
         User user = userRepository.findById(id)
             .orElseThrow(() -> new UserNotFoundException(id));
-        if (!user.getEmail().equals(dto.getEmail())) {
+        if (dto.getEmail() != null &&
+            !user.getEmail().equalsIgnoreCase(dto.getEmail())) {
+
             userRepository.findByEmail(dto.getEmail()).ifPresent(existing -> {
                 throw new EmailAlreadyExistsException(dto.getEmail());
             });
@@ -114,7 +116,9 @@ public class UserService {
         User u = userRepository.findByEmail(email)
             .orElseThrow(() -> new EmailNotFoundException(email));
 
-        if (!email.equals(dto.getEmail())) {
+        if (dto.getEmail() != null &&
+            !email.equalsIgnoreCase(dto.getEmail())) {
+
             userRepository.findByEmail(dto.getEmail()).ifPresent(existing -> {
                 throw new EmailAlreadyExistsException(dto.getEmail());
             });
