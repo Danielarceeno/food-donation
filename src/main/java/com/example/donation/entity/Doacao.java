@@ -24,6 +24,8 @@ public class Doacao {
     @Enumerated(EnumType.STRING)
     private StatusDoacao status;
 
+    private String comentario;
+
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private User usuario;

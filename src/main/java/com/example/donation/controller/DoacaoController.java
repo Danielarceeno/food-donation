@@ -83,18 +83,17 @@ public class DoacaoController {
 
     @Operation(summary = "Confirma uma doação existente")
     @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Doação confirmada"),
+        @ApiResponse(responseCode = "200", description = "Doação confirmada"),
         @ApiResponse(responseCode = "403", description = "Acesso negado"),
         @ApiResponse(responseCode = "404", description = "Doação não encontrada")
     })
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DOADOR')")
-    public ResponseEntity<Void> confirmDonation(
+    public ResponseEntity<DoacaoResponseDTO> confirmDonation(
         @PathVariable Long id,
         @AuthenticationPrincipal UserDetails user
     ) {
-        doacaoService.confirm(id, user.getUsername());
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(doacaoService.confirm(id, user.getUsername()));
     }
 
     @Operation(summary = "Exclui uma doação")

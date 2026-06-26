@@ -5,6 +5,7 @@ import com.example.donation.dto.DoacaoResponseDTO;
 import com.example.donation.entity.Doacao;
 import com.example.donation.entity.StatusDoacao;
 import com.example.donation.entity.User;
+import com.example.donation.entity.UserType;
 import com.example.donation.mapper.DoacaoMapper;
 import com.example.donation.repository.DoacaoRepository;
 import com.example.donation.repository.ItemSolicitadoRepository;
@@ -39,6 +40,7 @@ public class DoacaoService {
                 .titulo(dto.getTitulo())
                 .descricao(dto.getDescricao())
                 .categoria(dto.getCategoria())
+                .comentario(dto.getComentario())
                 .status(StatusDoacao.PENDENTE)
                 .usuario(doador)
                 .itemSolicitado(item)
@@ -78,7 +80,7 @@ public class DoacaoService {
 
         boolean isOwner = d.getUsuario().getEmail().equals(emailDoador);
         boolean isAdmin = userRepo.findByEmail(emailDoador)
-                .map(u -> u.getTipo().name().equals("ADMIN"))
+                .map(u -> u.getTipo() == UserType.ADMIN)
                 .orElse(false);
 
         if (!isOwner && !isAdmin)

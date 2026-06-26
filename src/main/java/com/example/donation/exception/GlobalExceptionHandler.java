@@ -127,7 +127,7 @@ public class GlobalExceptionHandler {
         ApiError apiError = new ApiError(
             HttpStatus.INTERNAL_SERVER_ERROR,
             "Erro interno inesperado",
-            List.of(ex.getMessage())
+            List.of("Entre em contato com o suporte")
         );
         return new ResponseEntity<>(apiError, HttpStatus.INTERNAL_SERVER_ERROR);
     }

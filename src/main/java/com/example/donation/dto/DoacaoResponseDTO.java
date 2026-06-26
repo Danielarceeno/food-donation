@@ -27,4 +27,7 @@ public class DoacaoResponseDTO {
 
     @Schema(description = "E-mail do doador", example = "alice@example.com")
     private String doadorEmail;
+
+    @Schema(description = "Comentário adicional do doador", example = "Posso entregar amanhã cedo")
+    private String comentario;
 }
