@@ -4,46 +4,58 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.test.util.ReflectionTestUtils;
 
-import java.lang.reflect.Field;
 import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class JwtTokenProviderTest {
 
-    private JwtTokenProvider jwtTokenProvider;
+    private JwtTokenProvider provider;
+    private static final String SECRET = "test-secret-key-that-is-long-enough-for-hmac-sha256";
 
     @BeforeEach
     void setUp() {
-        jwtTokenProvider = new JwtTokenProvider();
-        setField(jwtTokenProvider, "secretKey", "12345678901234567890123456789012");
-        setField(jwtTokenProvider, "validityInMilliseconds", 3600000L);
+        provider = new JwtTokenProvider();
+        ReflectionTestUtils.setField(provider, "secretKeyString", SECRET);
+        ReflectionTestUtils.setField(provider, "validityInMilliseconds", 3600000L);
+        provider.init();
     }
 
     @Test
-    void testCreateAndValidateToken() {
-        User userDetails = new User("email@x.com", "senha", Collections.singletonList(
-            new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN")));
-        Authentication authentication = new UsernamePasswordAuthenticationToken(
-            userDetails, null, userDetails.getAuthorities());
-
-        String token = jwtTokenProvider.createToken(authentication);
-
-        assertThat(token).isNotBlank();
-        assertThat(jwtTokenProvider.validateToken(token)).isTrue();
-        assertThat(jwtTokenProvider.getUsername(token)).isEqualTo("email@x.com");
+    void createToken_returnsNonBlankJwt() {
+        assertThat(provider.createToken(authFor("alice@example.com"))).isNotBlank();
     }
 
-    // Reflection helper
-    private static void setField(Object target, String fieldName, Object value) {
-        try {
-            Field field = target.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            field.set(target, value);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+    @Test
+    void getUsername_extractsSubjectFromToken() {
+        String token = provider.createToken(authFor("alice@example.com"));
+        assertThat(provider.getUsername(token)).isEqualTo("alice@example.com");
+    }
+
+    @Test
+    void validateToken_trueForValidToken() {
+        String token = provider.createToken(authFor("alice@example.com"));
+        assertThat(provider.validateToken(token)).isTrue();
+    }
+
+    @Test
+    void validateToken_falseForGarbage() {
+        assertThat(provider.validateToken("not.a.token")).isFalse();
+    }
+
+    @Test
+    void validateToken_falseForTamperedToken() {
+        String token = provider.createToken(authFor("alice@example.com")) + "tampered";
+        assertThat(provider.validateToken(token)).isFalse();
+    }
+
+    private Authentication authFor(String email) {
+        var user = new User(email, "pass",
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_DOADOR")));
+        return new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
     }
 }

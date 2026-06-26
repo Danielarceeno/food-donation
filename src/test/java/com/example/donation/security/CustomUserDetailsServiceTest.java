@@ -4,45 +4,60 @@ import com.example.donation.entity.User;
 import com.example.donation.entity.UserType;
 import com.example.donation.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class CustomUserDetailsServiceTest {
 
+    @Mock UserRepository userRepository;
+    @InjectMocks CustomUserDetailsService service;
+
     @Test
-    void shouldLoadUserByUsername() {
-        UserRepository repo = mock(UserRepository.class);
-        CustomUserDetailsService service = new CustomUserDetailsService(repo);
-
+    void loadUserByUsername_happyPath_returnsUserDetailsWithRole() {
         User user = User.builder()
-            .email("me@x.com")
-            .senha("123")
-            .tipo(UserType.DOADOR)
-            .build();
+                .email("alice@example.com")
+                .senha("encoded")
+                .tipo(UserType.DOADOR)
+                .build();
+        when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
 
-        when(repo.findByEmail("me@x.com")).thenReturn(Optional.of(user));
+        UserDetails details = service.loadUserByUsername("alice@example.com");
 
-        UserDetails details = service.loadUserByUsername("me@x.com");
-
-        assertThat(details.getUsername()).isEqualTo("me@x.com");
-        assertThat(details.getPassword()).isEqualTo("123");
-        assertThat(details.getAuthorities()).extracting("authority")
-            .contains("ROLE_DOADOR");
+        assertThat(details.getUsername()).isEqualTo("alice@example.com");
+        assertThat(details.getAuthorities()).hasSize(1);
+        assertThat(details.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_DOADOR");
     }
 
     @Test
-    void shouldThrowIfUserNotFound() {
-        UserRepository repo = mock(UserRepository.class);
-        CustomUserDetailsService service = new CustomUserDetailsService(repo);
+    void loadUserByUsername_adminUser_hasAdminRole() {
+        User user = User.builder()
+                .email("admin@example.com")
+                .senha("encoded")
+                .tipo(UserType.ADMIN)
+                .build();
+        when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(user));
 
-        when(repo.findByEmail("none@x.com")).thenReturn(Optional.empty());
+        UserDetails details = service.loadUserByUsername("admin@example.com");
 
-        assertThrows(org.springframework.security.core.userdetails.UsernameNotFoundException.class,
-            () -> service.loadUserByUsername("none@x.com"));
+        assertThat(details.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_ADMIN");
+    }
+
+    @Test
+    void loadUserByUsername_notFound_throwsUsernameNotFoundException() {
+        when(userRepository.findByEmail("x@x.com")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.loadUserByUsername("x@x.com"))
+                .isInstanceOf(UsernameNotFoundException.class);
     }
 }

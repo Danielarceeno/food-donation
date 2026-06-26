@@ -5,72 +5,141 @@ import com.example.donation.dto.LoginRequestDTO;
 import com.example.donation.dto.ResetPasswordRequestDTO;
 import com.example.donation.security.JwtTokenProvider;
 import com.example.donation.service.PasswordResetService;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@WebMvcTest(AuthController.class)
 class AuthControllerTest {
 
-    @Mock
-    private AuthenticationManager authenticationManager;
-    @Mock
-    private JwtTokenProvider jwtTokenProvider;
-    @Mock
-    private PasswordResetService passwordResetService;
+    @Autowired MockMvc mockMvc;
+    @Autowired ObjectMapper objectMapper;
 
-    @InjectMocks
-    private AuthController authController;
+    @MockBean AuthenticationManager authenticationManager;
+    @MockBean JwtTokenProvider jwtTokenProvider;
+    @MockBean PasswordResetService passwordResetService;
+    @MockBean UserDetailsService userDetailsService;
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
-    }
+    // --- login ---
 
     @Test
-    void login_deveRetornarJwt() {
+    void login_validCredentials_returnsToken() throws Exception {
         LoginRequestDTO dto = new LoginRequestDTO();
-        dto.setEmail("user@mail.com");
-        dto.setSenha("123456");
+        dto.setEmail("alice@example.com");
+        dto.setSenha("senha123");
 
-        Authentication auth = new UsernamePasswordAuthenticationToken("user@mail.com", "123456", Collections.emptyList());
+        var userDetails = new User("alice@example.com", "encoded", Collections.emptyList());
+        Authentication auth = new UsernamePasswordAuthenticationToken(userDetails, null, Collections.emptyList());
+
         when(authenticationManager.authenticate(any())).thenReturn(auth);
-        when(jwtTokenProvider.createToken(auth)).thenReturn("jwt-teste");
+        when(jwtTokenProvider.createToken(auth)).thenReturn("mocked.jwt.token");
 
-        var response = authController.login(dto);
-
-        Assertions.assertNotNull(response.getBody());
-        assertThat(response.getBody().get("token")).isEqualTo("jwt-teste");
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("mocked.jwt.token"));
     }
 
     @Test
-    void forgotPassword_deveChamarServico() {
+    void login_invalidCredentials_returns403or401() throws Exception {
+        LoginRequestDTO dto = new LoginRequestDTO();
+        dto.setEmail("alice@example.com");
+        dto.setSenha("wrongPass");
+
+        when(authenticationManager.authenticate(any()))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void login_blankEmail_returns400() throws Exception {
+        LoginRequestDTO dto = new LoginRequestDTO();
+        dto.setEmail("");
+        dto.setSenha("senha123");
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    // --- forgotPassword ---
+
+    @Test
+    void forgotPassword_validEmail_returns200() throws Exception {
         ForgotPasswordRequestDTO dto = new ForgotPasswordRequestDTO();
-        dto.setEmail("a@a.com");
+        dto.setEmail("alice@example.com");
 
-        var response = authController.forgotPassword(dto);
+        doNothing().when(passwordResetService).forgotPassword(any());
 
-        verify(passwordResetService, times(1)).forgotPassword(dto);
-        assertThat(response.getBody()).contains("E-mail de recuperação");
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("recuperação")));
     }
 
     @Test
-    void resetPassword_deveChamarServico() {
+    void forgotPassword_invalidEmailFormat_returns400() throws Exception {
+        ForgotPasswordRequestDTO dto = new ForgotPasswordRequestDTO();
+        dto.setEmail("not-an-email");
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    // --- resetPassword ---
+
+    @Test
+    void resetPassword_validToken_returns200() throws Exception {
         ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
-        dto.setToken("tok");
-        dto.setNewPassword("senhaNova");
+        dto.setToken("valid-token");
+        dto.setNewPassword("newPassword123");
 
-        var response = authController.resetPassword(dto);
+        doNothing().when(passwordResetService).resetPassword(any());
 
-        verify(passwordResetService, times(1)).resetPassword(dto);
-        assertThat(response.getBody()).contains("Senha redefinida");
+        mockMvc.perform(post("/api/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("redefinida")));
+    }
+
+    @Test
+    void resetPassword_shortPassword_returns400() throws Exception {
+        ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
+        dto.setToken("valid-token");
+        dto.setNewPassword("abc");
+
+        mockMvc.perform(post("/api/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 }

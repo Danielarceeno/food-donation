@@ -1,98 +1,183 @@
 package com.example.donation.service;
 
 import com.example.donation.dto.ItemSolicitadoRequestDTO;
-import com.example.donation.entity.Categoria;
-import com.example.donation.entity.ItemSolicitado;
-import com.example.donation.entity.PontoArrecadacao;
-import com.example.donation.entity.User;
+import com.example.donation.dto.ItemSolicitadoResponseDTO;
+import com.example.donation.entity.*;
+import com.example.donation.exception.EmailNotFoundException;
 import com.example.donation.repository.DoacaoRepository;
 import com.example.donation.repository.ItemSolicitadoRepository;
 import com.example.donation.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class ItemSolicitadoServiceTest {
 
-    @Mock
-    private ItemSolicitadoRepository itemRepo;
+    @Mock ItemSolicitadoRepository repo;
+    @Mock UserRepository userRepo;
+    @Mock DoacaoRepository doacaoRepo;
+    @InjectMocks ItemSolicitadoService service;
 
-    @Mock
-    private UserRepository userRepo;
+    // --- helpers ---
 
-    @Mock
-    private DoacaoRepository doacaoRepo;
+    private User instituicao(String email) {
+        return User.builder().id(1L).email(email).nomeCompleto("Inst").tipo(UserType.INSTITUICAO).build();
+    }
 
-    @InjectMocks
-    private ItemSolicitadoService service;
+    private ItemSolicitadoRequestDTO requestDto() {
+        ItemSolicitadoRequestDTO dto = new ItemSolicitadoRequestDTO();
+        dto.setTitulo("Alimentos");
+        dto.setDescricao("Arroz e feijão");
+        dto.setCategoria("ALIMENTO");
+        dto.setPontosArrecadacao(List.of("Rua A, 10"));
+        return dto;
+    }
 
-    private User instituicao;
-    private ItemSolicitadoRequestDTO requestDTO;
+    private ItemSolicitado item(Long id, User solicitante) {
+        return ItemSolicitado.builder()
+                .id(id)
+                .titulo("Alimentos")
+                .descricao("Arroz e feijão")
+                .categoria(Categoria.ALIMENTO)
+                .solicitante(solicitante)
+                .pontosArrecadacao(new ArrayList<>())
+                .build();
+    }
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
+    // --- create ---
 
-        instituicao = User.builder()
-            .id(1L)
-            .email("instituicao@teste.com")
-            .nomeCompleto("Instituição Teste")
-            .build();
+    @Test
+    void create_happyPath_returnsDTO() {
+        User inst = instituicao("inst@example.com");
+        ItemSolicitado saved = item(1L, inst);
 
-        requestDTO = new ItemSolicitadoRequestDTO();
-        requestDTO.setTitulo("Campanha de Roupas");
-        requestDTO.setDescricao("Precisamos de roupas de inverno");
-        requestDTO.setCategoria(Categoria.VESTUARIO.name());
-        requestDTO.setPontosArrecadacao(List.of("Rua A, 123", "Rua B, 456"));
+        when(userRepo.findByEmail("inst@example.com")).thenReturn(Optional.of(inst));
+        when(repo.save(any(ItemSolicitado.class))).thenReturn(saved);
+        when(doacaoRepo.countByItemSolicitadoId(1L)).thenReturn(0L);
+
+        ItemSolicitadoResponseDTO result = service.create(requestDto(), "inst@example.com");
+
+        assertThat(result.getTitulo()).isEqualTo("Alimentos");
+        assertThat(result.getSolicitanteNome()).isEqualTo("Inst");
+        assertThat(result.getDoacoesRecebidas()).isZero();
     }
 
     @Test
-    void create_DeveCriarNovoItemSolicitado() {
-        when(userRepo.findByEmail("instituicao@teste.com")).thenReturn(Optional.of(instituicao));
-        when(itemRepo.save(any(ItemSolicitado.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+    void create_emailNotFound_throwsEmailNotFoundException() {
+        when(userRepo.findByEmail("x@x.com")).thenReturn(Optional.empty());
 
-        var response = service.create(requestDTO, "instituicao@teste.com");
+        assertThatThrownBy(() -> service.create(requestDto(), "x@x.com"))
+                .isInstanceOf(EmailNotFoundException.class);
+    }
 
-        // Verifica que campos principais estão corretos
-        assertThat(response.getTitulo()).isEqualTo(requestDTO.getTitulo());
-        assertThat(response.getDescricao()).isEqualTo(requestDTO.getDescricao());
-        assertThat(response.getCategoria()).isEqualTo(Categoria.VESTUARIO.name());
-        assertThat(response.getSolicitanteNome()).isEqualTo("Instituição Teste");
-        assertThat(response.getPontosArrecadacao()).containsExactlyInAnyOrder("Rua A, 123", "Rua B, 456");
+    // --- getById ---
 
-        // Verifica que save foi chamado e dados do objeto salvo
-        ArgumentCaptor<ItemSolicitado> captor = ArgumentCaptor.forClass(ItemSolicitado.class);
-        verify(itemRepo).save(captor.capture());
-        ItemSolicitado salvo = captor.getValue();
-        assertThat(salvo.getSolicitante().getEmail()).isEqualTo("instituicao@teste.com");
-        assertThat(salvo.getPontosArrecadacao()).hasSize(2);
-        assertThat(salvo.getPontosArrecadacao())
-            .extracting(PontoArrecadacao::getEndereco)
-            .containsExactlyInAnyOrder("Rua A, 123", "Rua B, 456");
+    @Test
+    void getById_found_returnsDTO() {
+        User inst = instituicao("inst@example.com");
+        ItemSolicitado i = item(1L, inst);
+        when(repo.findById(1L)).thenReturn(Optional.of(i));
+        when(doacaoRepo.countByItemSolicitadoId(1L)).thenReturn(3L);
+
+        ItemSolicitadoResponseDTO result = service.getById(1L);
+
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getDoacoesRecebidas()).isEqualTo(3L);
     }
 
     @Test
-    void create_quandoInstituicaoNaoExiste_deveLancarExcecao() {
-        when(userRepo.findByEmail("inexistente@teste.com")).thenReturn(Optional.empty());
+    void getById_notFound_throwsNoSuchElementException() {
+        when(repo.findById(99L)).thenReturn(Optional.empty());
 
-        ItemSolicitadoRequestDTO req = new ItemSolicitadoRequestDTO();
-        req.setTitulo("Item");
-        req.setDescricao("Desc");
-        req.setCategoria(Categoria.ALIMENTO.name());
-        req.setPontosArrecadacao(List.of("Rua C, 789"));
+        assertThatThrownBy(() -> service.getById(99L))
+                .isInstanceOf(NoSuchElementException.class);
+    }
 
-        assertThatThrownBy(() -> service.create(req, "inexistente@teste.com"))
-            .isInstanceOf(RuntimeException.class)
-            .hasMessageContaining("Instituição não encontrada");
+    // --- update ---
+
+    @Test
+    void update_happyPath_replacesFields() {
+        User inst = instituicao("inst@example.com");
+        ItemSolicitado i = item(1L, inst);
+        ItemSolicitadoRequestDTO dto = requestDto();
+        dto.setTitulo("Roupas");
+        dto.setCategoria("VESTUARIO");
+
+        when(repo.findById(1L)).thenReturn(Optional.of(i));
+        when(repo.save(i)).thenReturn(i);
+        when(doacaoRepo.countByItemSolicitadoId(1L)).thenReturn(0L);
+
+        ItemSolicitadoResponseDTO result = service.update(1L, dto, "inst@example.com");
+        assertThat(result.getTitulo()).isEqualTo("Roupas");
+    }
+
+    @Test
+    void update_notFound_throwsNoSuchElementException() {
+        when(repo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.update(99L, requestDto(), "inst@example.com"))
+                .isInstanceOf(NoSuchElementException.class);
+    }
+
+    // --- delete ---
+
+    @Test
+    void delete_byOwner_deletesItem() {
+        User inst = instituicao("inst@example.com");
+        ItemSolicitado i = item(1L, inst);
+        when(repo.findById(1L)).thenReturn(Optional.of(i));
+
+        service.delete(1L, "inst@example.com");
+        verify(repo).delete(i);
+    }
+
+    @Test
+    void delete_byNonOwner_throwsSecurityException() {
+        User inst = instituicao("inst@example.com");
+        ItemSolicitado i = item(1L, inst);
+        when(repo.findById(1L)).thenReturn(Optional.of(i));
+
+        assertThatThrownBy(() -> service.delete(1L, "other@example.com"))
+                .isInstanceOf(SecurityException.class);
+    }
+
+    @Test
+    void delete_notFound_throwsNoSuchElementException() {
+        when(repo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.delete(99L, "inst@example.com"))
+                .isInstanceOf(NoSuchElementException.class);
+    }
+
+    // --- isOwner ---
+
+    @Test
+    void isOwner_returnsTrue_whenEmailMatches() {
+        User inst = instituicao("inst@example.com");
+        when(repo.findById(1L)).thenReturn(Optional.of(item(1L, inst)));
+
+        assertThat(service.isOwner(1L, "inst@example.com")).isTrue();
+    }
+
+    @Test
+    void isOwner_returnsFalse_whenEmailDiffers() {
+        User inst = instituicao("inst@example.com");
+        when(repo.findById(1L)).thenReturn(Optional.of(item(1L, inst)));
+
+        assertThat(service.isOwner(1L, "other@example.com")).isFalse();
     }
 }

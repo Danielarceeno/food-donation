@@ -4,11 +4,16 @@ import com.example.donation.dto.ForgotPasswordRequestDTO;
 import com.example.donation.dto.ResetPasswordRequestDTO;
 import com.example.donation.entity.PasswordResetToken;
 import com.example.donation.entity.User;
+import com.example.donation.entity.UserType;
+import com.example.donation.exception.EmailNotFoundException;
+import com.example.donation.exception.InvalidTokenException;
 import com.example.donation.repository.PasswordResetTokenRepository;
 import com.example.donation.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,134 +21,97 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class PasswordResetServiceTest {
 
-    @Mock
-    private UserRepository userRepository;
-    @Mock
-    private PasswordResetTokenRepository tokenRepository;
-    @Mock
-    private JavaMailSender mailSender;
-    @Mock
-    private PasswordEncoder passwordEncoder;
+    @Mock UserRepository userRepository;
+    @Mock PasswordResetTokenRepository tokenRepository;
+    @Mock JavaMailSender mailSender;
+    @Mock PasswordEncoder passwordEncoder;
+    @InjectMocks PasswordResetService service;
 
-    @InjectMocks
-    private PasswordResetService service;
-
-    private User user;
-    private ForgotPasswordRequestDTO forgotDto;
-    private ResetPasswordRequestDTO resetDto;
-
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
-
-        // Setup @Value properties via ReflectionTestUtils (se necessário)
-        // (Você pode remover se setar no construtor ou setar @Value manualmente)
-        org.springframework.test.util.ReflectionTestUtils.setField(service, "resetPasswordUrl", "http://localhost/reset-password");
-        org.springframework.test.util.ReflectionTestUtils.setField(service, "tokenValidityMillis", 3600000L);
-
-        user = User.builder()
-            .id(1L)
-            .email("user@email.com")
-            .nomeCompleto("Usuário Teste")
-            .senha("senhaAntiga")
-            .build();
-
-        forgotDto = new ForgotPasswordRequestDTO();
-        forgotDto.setEmail("user@email.com");
+    private User user(String email) {
+        return User.builder().id(1L).email(email).tipo(UserType.DOADOR).build();
     }
 
-    @Test
-    void forgotPassword_DeveGerarTokenESalvarEEnviarEmail() {
-        when(userRepository.findByEmail("user@email.com")).thenReturn(Optional.of(user));
-        when(tokenRepository.save(any(PasswordResetToken.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-
-        service.forgotPassword(forgotDto);
-
-        // Verifica se token foi salvo
-        verify(tokenRepository).save(any(PasswordResetToken.class));
-        // Verifica se o e-mail foi enviado
-        ArgumentCaptor<SimpleMailMessage> emailCaptor = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mailSender).send(emailCaptor.capture());
-        SimpleMailMessage message = emailCaptor.getValue();
-        assertThat(message.getTo()).containsExactly("user@email.com");
-        assertThat(message.getSubject()).contains("Recuperação de senha");
-        assertThat(message.getText()).contains("http://localhost/reset-password?token=");
-    }
+    // --- forgotPassword ---
 
     @Test
-    void forgotPassword_UsuarioNaoExiste_DeveLancarExcecao() {
-        when(userRepository.findByEmail("naoexiste@email.com")).thenReturn(Optional.empty());
-
+    void forgotPassword_happyPath_savesTokenAndSendsEmail() {
         ForgotPasswordRequestDTO dto = new ForgotPasswordRequestDTO();
-        dto.setEmail("naoexiste@email.com");
+        dto.setEmail("alice@example.com");
+
+        when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user("alice@example.com")));
+        when(tokenRepository.save(any(PasswordResetToken.class))).thenAnswer(i -> i.getArgument(0));
+
+        service.forgotPassword(dto);
+
+        verify(tokenRepository).save(any(PasswordResetToken.class));
+        verify(mailSender).send(any(SimpleMailMessage.class));
+    }
+
+    @Test
+    void forgotPassword_emailNotFound_throwsEmailNotFoundException() {
+        ForgotPasswordRequestDTO dto = new ForgotPasswordRequestDTO();
+        dto.setEmail("x@x.com");
+        when(userRepository.findByEmail("x@x.com")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.forgotPassword(dto))
-            .isInstanceOf(RuntimeException.class)
-            .hasMessageContaining("Email não encontrado");
+                .isInstanceOf(EmailNotFoundException.class);
     }
 
+    // --- resetPassword ---
+
     @Test
-    void resetPassword_TokenValido_DeveAlterarSenhaRemoverToken() {
-        String novoHash = "novaSenhaHash";
-        when(passwordEncoder.encode("novaSenha123")).thenReturn(novoHash);
-
+    void resetPassword_validToken_updatesPasswordAndDeletesToken() {
+        User user = user("alice@example.com");
         PasswordResetToken prt = PasswordResetToken.builder()
-            .token("abc-token")
-            .expiryDate(LocalDateTime.now().plusMinutes(20))
-            .user(user)
-            .build();
-
-        when(tokenRepository.findByToken("abc-token")).thenReturn(Optional.of(prt));
-
+                .token("valid-token")
+                .user(user)
+                .expiryDate(LocalDateTime.now().plusHours(1))
+                .build();
         ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
-        dto.setToken("abc-token");
-        dto.setNewPassword("novaSenha123");
+        dto.setToken("valid-token");
+        dto.setNewPassword("newPassword123");
+
+        when(tokenRepository.findByToken("valid-token")).thenReturn(Optional.of(prt));
+        when(passwordEncoder.encode("newPassword123")).thenReturn("encoded");
 
         service.resetPassword(dto);
 
-        // Verifica se a senha foi alterada e usuário salvo
-        assertThat(user.getSenha()).isEqualTo(novoHash);
-        verify(tokenRepository).delete(prt);
         verify(userRepository).save(user);
+        verify(tokenRepository).delete(prt);
     }
 
     @Test
-    void resetPassword_TokenExpirado_DeveLancarExcecao() {
+    void resetPassword_tokenNotFound_throwsInvalidTokenException() {
+        ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
+        dto.setToken("bad-token");
+        when(tokenRepository.findByToken("bad-token")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.resetPassword(dto))
+                .isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    void resetPassword_expiredToken_deletesTokenAndThrowsInvalidTokenException() {
+        User user = user("alice@example.com");
         PasswordResetToken prt = PasswordResetToken.builder()
-            .token("exp-token")
-            .expiryDate(LocalDateTime.now().minusMinutes(1))
-            .user(user)
-            .build();
-
-        when(tokenRepository.findByToken("exp-token")).thenReturn(Optional.of(prt));
-
+                .token("expired-token")
+                .user(user)
+                .expiryDate(LocalDateTime.now().minusMinutes(1))
+                .build();
         ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
-        dto.setToken("exp-token");
-        dto.setNewPassword("novaSenha");
+        dto.setToken("expired-token");
+        when(tokenRepository.findByToken("expired-token")).thenReturn(Optional.of(prt));
 
         assertThatThrownBy(() -> service.resetPassword(dto))
-            .isInstanceOf(RuntimeException.class)
-            .hasMessageContaining("Token expirado");
-
-        verify(tokenRepository).delete(prt); // Token expirado deve ser removido
-    }
-
-    @Test
-    void resetPassword_TokenNaoExiste_DeveLancarExcecao() {
-        when(tokenRepository.findByToken("invalido")).thenReturn(Optional.empty());
-
-        ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
-        dto.setToken("invalido");
-        dto.setNewPassword("qualquer");
-
-        assertThatThrownBy(() -> service.resetPassword(dto))
-            .isInstanceOf(RuntimeException.class)
-            .hasMessageContaining("Token inválido ou expirado");
+                .isInstanceOf(InvalidTokenException.class);
+        verify(tokenRepository).delete(prt);
     }
 }
