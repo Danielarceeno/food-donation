@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -56,6 +57,18 @@ public class ItemSolicitadoController {
             .buildAndExpand(created.getId())
             .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @Operation(summary = "Lista os itens criados pela instituição autenticada")
+    @ApiResponse(responseCode = "200", description = "Lista paginada dos próprios itens")
+    @GetMapping("/me")
+    @PreAuthorize("hasRole('INSTITUICAO')")
+    public ResponseEntity<Page<ItemSolicitadoResponseDTO>> listMine(
+        @AuthenticationPrincipal UserDetails ud,
+        @PageableDefault(size = 10, sort = "dataCriacao", direction = Sort.Direction.DESC)
+        Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.listByInstituicao(ud.getUsername(), pageable));
     }
 
     @Operation(summary = "Lista itens com filtros, paginação e ordenação")

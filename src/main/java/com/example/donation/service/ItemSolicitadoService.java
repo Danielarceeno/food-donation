@@ -140,6 +140,11 @@ public class ItemSolicitadoService {
             .build();
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Page<ItemSolicitadoResponseDTO> listByInstituicao(String email, Pageable pageable) {
+        return repo.findBySolicitanteEmail(email, pageable).map(this::toDTO);
+    }
+
     public boolean isOwner(Long itemId, String userEmail) {
         ItemSolicitado item = repo.findById(itemId)
             .orElseThrow(() -> new NoSuchElementException("Item não encontrado: " + itemId));
