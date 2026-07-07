@@ -1,6 +1,5 @@
 package com.example.donation.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Builder;
 import lombok.Data;
 
@@ -15,8 +14,6 @@ public class ItemSolicitadoResponseDTO {
     private String descricao;
     private String categoria;
     private String solicitanteNome;
-
-    @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     private LocalDateTime dataCriacao;
 
     private List<String> pontosArrecadacao;
