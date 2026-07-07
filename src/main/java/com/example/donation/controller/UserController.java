@@ -172,7 +172,7 @@ public class UserController {
         @ApiResponse(responseCode = "403", description = "Acesso negado: apenas ADMIN")
     })
     @PostMapping(path = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserResponseDTO> uploadAvatar(
         @AuthenticationPrincipal UserDetails ud,
         @Parameter(description = "Arquivo de imagem (JPG/PNG/WEBP, máx. 5MB)", required = true)
