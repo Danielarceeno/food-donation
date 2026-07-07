@@ -9,6 +9,7 @@ services:
     env_file:
       - .env
     environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
       # Sobrescreve (se necessário) ou repete apenas as específicas
       - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
       - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
@@ -27,6 +28,8 @@ services:
       - SPRING_MAIL_SMTP_STARTTLS=${SPRING_MAIL_SMTP_STARTTLS}
       - MAIL_SCHEDULE_CRON=${MAIL_SCHEDULE_CRON}
 
+    volumes:
+      - uploads-data:/app/uploads
     networks:
       - app-network
 
@@ -45,6 +48,7 @@ services:
 
 volumes:
   db-data:
+  uploads-data:
 
 networks:
   app-network:

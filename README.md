@@ -66,9 +66,17 @@ MAIL_SCHEDULE_CRON=0 0 8 * * ?
 
 # → URL do frontend (reset de senha)
 APP_FRONTEND_RESET_PASSWORD_URL=http://localhost:3000/reset-password
+
+# → Profile ativo (dev | prod). Padrão: dev
+SPRING_PROFILES_ACTIVE=dev
 ```
 
 Ou defina essas propriedades em `application.yml` / `application.properties` conforme seu ambiente.
+
+### Profiles
+
+- `dev` (padrão): logs mais verbosos, SQL exibido no console, detalhes completos em `/actuator/health`.
+- `prod`: logs enxutos, sem SQL no console, `/actuator/health` sem detalhes sensíveis. Usado automaticamente pelo `docker-compose`.
 
 ---
 
@@ -97,6 +105,7 @@ docker-compose up --build -d
 - **API** exposta em `http://localhost:8080`  
 - **Swagger UI** em `http://localhost:8080/swagger-ui/index.html`  
 - **OpenAPI JSON** em `http://localhost:8080/v3/api-docs`  
+- **Health check** em `http://localhost:8080/actuator/health` (público; demais endpoints do Actuator exigem role ADMIN)
 
 ---
 
