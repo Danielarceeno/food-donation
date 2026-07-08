@@ -30,6 +30,15 @@ services:
 
     volumes:
       - uploads-data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     networks:
       - app-network
 
@@ -42,7 +51,10 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-        test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-donation_kg0e_user} -d ${DB_NAME:-donation_kg0e}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-doacao_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - app-network
 

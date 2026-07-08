@@ -14,7 +14,13 @@ FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
+RUN useradd --system --uid 1001 --create-home appuser \
+    && mkdir -p /app/uploads \
+    && chown -R appuser:appuser /app
+
 COPY --from=build /app/target/*.jar app.jar
+
+USER appuser
 
 EXPOSE 8080
 
