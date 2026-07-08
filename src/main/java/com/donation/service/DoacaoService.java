@@ -1,15 +1,15 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.DoacaoRequestDTO;
-import com.example.donation.dto.DoacaoResponseDTO;
-import com.example.donation.entity.Doacao;
-import com.example.donation.entity.StatusDoacao;
-import com.example.donation.entity.User;
-import com.example.donation.entity.UserType;
-import com.example.donation.mapper.DoacaoMapper;
-import com.example.donation.repository.DoacaoRepository;
-import com.example.donation.repository.ItemSolicitadoRepository;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.DoacaoRequestDTO;
+import com.donation.dto.DoacaoResponseDTO;
+import com.donation.entity.Doacao;
+import com.donation.entity.StatusDoacao;
+import com.donation.entity.User;
+import com.donation.entity.UserType;
+import com.donation.mapper.DoacaoMapper;
+import com.donation.repository.DoacaoRepository;
+import com.donation.repository.ItemSolicitadoRepository;
+import com.donation.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

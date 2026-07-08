@@ -1,15 +1,15 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.UserRequestDTO;
-import com.example.donation.dto.UserResponseDTO;
-import com.example.donation.entity.User;
-import com.example.donation.entity.UserType;
-import com.example.donation.exception.EmailAlreadyExistsException;
-import com.example.donation.exception.EmailNotFoundException;
-import com.example.donation.exception.FileUploadException;
-import com.example.donation.exception.UserNotFoundException;
-import com.example.donation.mapper.UserMapper;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.UserRequestDTO;
+import com.donation.dto.UserResponseDTO;
+import com.donation.entity.User;
+import com.donation.entity.UserType;
+import com.donation.exception.EmailAlreadyExistsException;
+import com.donation.exception.EmailNotFoundException;
+import com.donation.exception.FileUploadException;
+import com.donation.exception.UserNotFoundException;
+import com.donation.mapper.UserMapper;
+import com.donation.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,7 +17,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -230,9 +229,9 @@ public class UserService {
         String ext = filename.substring(filename.lastIndexOf(".")).toLowerCase();
 
         return switch (mimeType.toLowerCase()) {
-            case "image/jpeg" -> ext.equals(".jpg") || ext.equals(".jpeg");
-            case "image/png" -> ext.equals(".png");
-            case "image/webp" -> ext.equals(".webp");
+            case "image/jpeg" -> ".jpg".equals(ext) || ".jpeg".equals(ext);
+            case "image/png" -> ".png".equals(ext);
+            case "image/webp" -> ".webp".equals(ext);
             default -> false;
         };
     }

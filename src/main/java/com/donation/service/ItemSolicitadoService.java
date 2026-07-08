@@ -1,24 +1,23 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.ItemSolicitadoRequestDTO;
-import com.example.donation.dto.ItemSolicitadoResponseDTO;
-import com.example.donation.entity.Categoria;
-import com.example.donation.entity.ItemSolicitado;
-import com.example.donation.entity.PontoArrecadacao;
-import com.example.donation.entity.User;
-import com.example.donation.repository.DoacaoRepository;
-import com.example.donation.repository.ItemSolicitadoRepository;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.ItemSolicitadoRequestDTO;
+import com.donation.dto.ItemSolicitadoResponseDTO;
+import com.donation.entity.Categoria;
+import com.donation.entity.ItemSolicitado;
+import com.donation.entity.PontoArrecadacao;
+import com.donation.entity.User;
+import com.donation.repository.DoacaoRepository;
+import com.donation.repository.ItemSolicitadoRepository;
+import com.donation.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import com.example.donation.exception.EmailNotFoundException;
+import com.donation.exception.EmailNotFoundException;
 import org.springframework.stereotype.Service;
 
 import jakarta.persistence.criteria.Join;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 

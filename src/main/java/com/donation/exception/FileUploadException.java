@@ -1,4 +1,4 @@
-package com.example.donation.exception;
+package com.donation.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

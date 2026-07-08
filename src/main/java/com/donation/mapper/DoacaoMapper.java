@@ -1,7 +1,7 @@
-package com.example.donation.mapper;
+package com.donation.mapper;
 
-import com.example.donation.dto.DoacaoResponseDTO;
-import com.example.donation.entity.Doacao;
+import com.donation.dto.DoacaoResponseDTO;
+import com.donation.entity.Doacao;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,4 +1,4 @@
-package com.example.donation.config;
+package com.donation.config;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;

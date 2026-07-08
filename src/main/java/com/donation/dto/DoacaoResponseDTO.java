@@ -1,7 +1,7 @@
-package com.example.donation.dto;
+package com.donation.dto;
 
-import com.example.donation.entity.Categoria;
-import com.example.donation.entity.StatusDoacao;
+import com.donation.entity.Categoria;
+import com.donation.entity.StatusDoacao;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;

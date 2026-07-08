@@ -1,6 +1,6 @@
-package com.example.donation.dto;
+package com.donation.dto;
 
-import com.example.donation.entity.Categoria;
+import com.donation.entity.Categoria;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

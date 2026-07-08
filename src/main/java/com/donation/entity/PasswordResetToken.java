@@ -1,4 +1,4 @@
-package com.example.donation.entity;
+package com.donation.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

@@ -1,7 +1,7 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.entity.ItemSolicitado;
-import com.example.donation.repository.ItemSolicitadoRepository;
+import com.donation.entity.ItemSolicitado;
+import com.donation.repository.ItemSolicitadoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;

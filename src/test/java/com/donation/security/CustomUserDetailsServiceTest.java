@@ -1,8 +1,8 @@
-package com.example.donation.security;
+package com.donation.security;
 
-import com.example.donation.entity.User;
-import com.example.donation.entity.UserType;
-import com.example.donation.repository.UserRepository;
+import com.donation.entity.User;
+import com.donation.entity.UserType;
+import com.donation.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

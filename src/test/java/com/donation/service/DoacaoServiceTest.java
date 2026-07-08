@@ -1,12 +1,12 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.DoacaoRequestDTO;
-import com.example.donation.dto.DoacaoResponseDTO;
-import com.example.donation.entity.*;
-import com.example.donation.mapper.DoacaoMapper;
-import com.example.donation.repository.DoacaoRepository;
-import com.example.donation.repository.ItemSolicitadoRepository;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.DoacaoRequestDTO;
+import com.donation.dto.DoacaoResponseDTO;
+import com.donation.entity.*;
+import com.donation.mapper.DoacaoMapper;
+import com.donation.repository.DoacaoRepository;
+import com.donation.repository.ItemSolicitadoRepository;
+import com.donation.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -1,8 +1,8 @@
-package com.example.donation.config;
+package com.donation.config;
 
-import com.example.donation.entity.User;
-import com.example.donation.entity.UserType;
-import com.example.donation.repository.UserRepository;
+import com.donation.entity.User;
+import com.donation.entity.UserType;
+import com.donation.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

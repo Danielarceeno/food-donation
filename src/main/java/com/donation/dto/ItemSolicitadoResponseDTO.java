@@ -1,4 +1,4 @@
-package com.example.donation.dto;
+package com.donation.dto;
 
 import lombok.Builder;
 import lombok.Data;

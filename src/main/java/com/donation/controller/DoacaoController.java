@@ -1,8 +1,8 @@
-package com.example.donation.controller;
+package com.donation.controller;
 
-import com.example.donation.dto.DoacaoRequestDTO;
-import com.example.donation.dto.DoacaoResponseDTO;
-import com.example.donation.service.DoacaoService;
+import com.donation.dto.DoacaoRequestDTO;
+import com.donation.dto.DoacaoResponseDTO;
+import com.donation.service.DoacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;

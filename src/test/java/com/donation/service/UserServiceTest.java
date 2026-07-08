@@ -1,15 +1,15 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.UserRequestDTO;
-import com.example.donation.dto.UserResponseDTO;
-import com.example.donation.entity.User;
-import com.example.donation.entity.UserType;
-import com.example.donation.exception.EmailAlreadyExistsException;
-import com.example.donation.exception.EmailNotFoundException;
-import com.example.donation.exception.FileUploadException;
-import com.example.donation.exception.UserNotFoundException;
-import com.example.donation.mapper.UserMapper;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.UserRequestDTO;
+import com.donation.dto.UserResponseDTO;
+import com.donation.entity.User;
+import com.donation.entity.UserType;
+import com.donation.exception.EmailAlreadyExistsException;
+import com.donation.exception.EmailNotFoundException;
+import com.donation.exception.FileUploadException;
+import com.donation.exception.UserNotFoundException;
+import com.donation.mapper.UserMapper;
+import com.donation.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +25,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 

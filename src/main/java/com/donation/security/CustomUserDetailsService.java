@@ -1,7 +1,7 @@
-package com.example.donation.security;
+package com.donation.security;
 
-import com.example.donation.entity.User;
-import com.example.donation.repository.UserRepository;
+import com.donation.entity.User;
+import com.donation.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;

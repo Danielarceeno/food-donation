@@ -1,4 +1,4 @@
-package com.example.donation.security;
+package com.donation.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

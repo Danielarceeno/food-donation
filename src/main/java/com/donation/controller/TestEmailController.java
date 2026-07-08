@@ -1,4 +1,4 @@
-package com.example.donation.controller;
+package com.donation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.context.annotation.Profile;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller para testar e verificar o envio de e-mail via SMTP.
+ * Disponível apenas no profile "dev" — não é registrado em produção.
  */
+@Profile("dev")
 @Tag(
     name = "E-mail",
     description = "Endpoints para envio e teste de e-mails via SMTP"

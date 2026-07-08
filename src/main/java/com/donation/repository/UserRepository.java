@@ -1,7 +1,7 @@
-package com.example.donation.repository;
+package com.donation.repository;
 
-import com.example.donation.entity.User;
-import com.example.donation.entity.UserType;
+import com.donation.entity.User;
+import com.donation.entity.UserType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

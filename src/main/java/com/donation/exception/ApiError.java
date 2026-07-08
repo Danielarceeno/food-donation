@@ -1,4 +1,4 @@
-package com.example.donation.exception;
+package com.donation.exception;
 
 import lombok.Data;
 import org.springframework.http.HttpStatus;

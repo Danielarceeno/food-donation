@@ -1,8 +1,8 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.entity.ItemSolicitado;
-import com.example.donation.entity.User;
-import com.example.donation.repository.ItemSolicitadoRepository;
+import com.donation.entity.ItemSolicitado;
+import com.donation.entity.User;
+import com.donation.repository.ItemSolicitadoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;

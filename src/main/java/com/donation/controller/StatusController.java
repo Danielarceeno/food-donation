@@ -1,4 +1,4 @@
-package com.example.donation.controller;
+package com.donation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -8,14 +8,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Controller para testar se o backend está no ar.
+ * Endpoint raiz de verificação de status da API.
  */
 @Tag(
     name = "Status",
     description = "Endpoints de verificação de saúde e status da API"
 )
 @RestController
-public class TestController {
+public class StatusController {
 
     @Operation(
         summary = "Verifica se o backend está no ar",

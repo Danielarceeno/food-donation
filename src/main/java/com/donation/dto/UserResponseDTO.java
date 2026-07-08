@@ -1,6 +1,6 @@
-package com.example.donation.dto;
+package com.donation.dto;
 
-import com.example.donation.entity.UserType;
+import com.donation.entity.UserType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

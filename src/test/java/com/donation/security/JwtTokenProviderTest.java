@@ -1,4 +1,4 @@
-package com.example.donation.security;
+package com.donation.security;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

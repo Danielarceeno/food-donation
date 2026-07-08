@@ -1,4 +1,4 @@
-package com.example.donation.exception;
+package com.donation.exception;
 
 public class InvalidTokenException extends RuntimeException {
     public InvalidTokenException(String message) {

@@ -1,4 +1,4 @@
-package com.example.donation.exception;
+package com.donation.exception;
 
 public class EmailAlreadyExistsException extends RuntimeException {
     public EmailAlreadyExistsException(String email) {

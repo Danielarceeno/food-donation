@@ -1,13 +1,13 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.ForgotPasswordRequestDTO;
-import com.example.donation.dto.ResetPasswordRequestDTO;
-import com.example.donation.entity.PasswordResetToken;
-import com.example.donation.entity.User;
-import com.example.donation.exception.EmailNotFoundException;
-import com.example.donation.exception.InvalidTokenException;
-import com.example.donation.repository.PasswordResetTokenRepository;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.ForgotPasswordRequestDTO;
+import com.donation.dto.ResetPasswordRequestDTO;
+import com.donation.entity.PasswordResetToken;
+import com.donation.entity.User;
+import com.donation.exception.EmailNotFoundException;
+import com.donation.exception.InvalidTokenException;
+import com.donation.repository.PasswordResetTokenRepository;
+import com.donation.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;

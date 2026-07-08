@@ -1,6 +1,6 @@
-package com.example.donation.repository;
+package com.donation.repository;
 
-import com.example.donation.entity.PasswordResetToken;
+import com.donation.entity.PasswordResetToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

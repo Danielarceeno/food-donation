@@ -1,11 +1,11 @@
-package com.example.donation.controller;
+package com.donation.controller;
 
-import com.example.donation.dto.ForgotPasswordRequestDTO;
-import com.example.donation.dto.LoginRequestDTO;
-import com.example.donation.dto.ResetPasswordRequestDTO;
-import com.example.donation.security.JwtTokenProvider;
-import com.example.donation.security.SecurityConfig;
-import com.example.donation.service.PasswordResetService;
+import com.donation.dto.ForgotPasswordRequestDTO;
+import com.donation.dto.LoginRequestDTO;
+import com.donation.dto.ResetPasswordRequestDTO;
+import com.donation.security.JwtTokenProvider;
+import com.donation.security.SecurityConfig;
+import com.donation.service.PasswordResetService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

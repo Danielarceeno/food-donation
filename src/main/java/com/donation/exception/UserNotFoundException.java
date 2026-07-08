@@ -1,4 +1,4 @@
-package com.example.donation.exception;
+package com.donation.exception;
 
 public class UserNotFoundException extends RuntimeException {
 

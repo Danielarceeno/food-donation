@@ -1,8 +1,8 @@
-package com.example.donation.mapper;
+package com.donation.mapper;
 
-import com.example.donation.dto.UserRequestDTO;
-import com.example.donation.dto.UserResponseDTO;
-import com.example.donation.entity.User;
+import com.donation.dto.UserRequestDTO;
+import com.donation.dto.UserResponseDTO;
+import com.donation.entity.User;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")

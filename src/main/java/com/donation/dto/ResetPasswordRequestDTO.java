@@ -1,4 +1,4 @@
-package com.example.donation.dto;
+package com.donation.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

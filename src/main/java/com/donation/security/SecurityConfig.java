@@ -1,4 +1,4 @@
-package com.example.donation.security;
+package com.donation.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

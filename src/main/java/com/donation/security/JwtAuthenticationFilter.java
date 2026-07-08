@@ -1,4 +1,4 @@
-package com.example.donation.security;
+package com.donation.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

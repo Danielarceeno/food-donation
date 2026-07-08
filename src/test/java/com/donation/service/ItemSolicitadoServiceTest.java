@@ -1,12 +1,12 @@
-package com.example.donation.service;
+package com.donation.service;
 
-import com.example.donation.dto.ItemSolicitadoRequestDTO;
-import com.example.donation.dto.ItemSolicitadoResponseDTO;
-import com.example.donation.entity.*;
-import com.example.donation.exception.EmailNotFoundException;
-import com.example.donation.repository.DoacaoRepository;
-import com.example.donation.repository.ItemSolicitadoRepository;
-import com.example.donation.repository.UserRepository;
+import com.donation.dto.ItemSolicitadoRequestDTO;
+import com.donation.dto.ItemSolicitadoResponseDTO;
+import com.donation.entity.*;
+import com.donation.exception.EmailNotFoundException;
+import com.donation.repository.DoacaoRepository;
+import com.donation.repository.ItemSolicitadoRepository;
+import com.donation.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
