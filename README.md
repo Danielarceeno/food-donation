@@ -1,8 +1,9 @@
 # DonationApp – Backend Spring Boot
 
+[![CI](https://github.com/Danielarceeno/food-donation/actions/workflows/ci.yml/badge.svg)](https://github.com/Danielarceeno/food-donation/actions/workflows/ci.yml)  
 [![Java 17](https://img.shields.io/badge/Java-17-blue)](https://adoptium.net/)  
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.4-green)](https://spring.io/projects/spring-boot)  
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## 📦 Visão Geral
 
@@ -31,8 +32,8 @@ Também há papel **ADMIN** para operações administrativas (listar/deletar qua
 ## 🔧 Pré-requisitos
 
 - Java 17+  
-- Maven 3.6+  
-- Docker & Docker Compose (opcional)  
+- Maven 3.6+ (ou use o wrapper `./mvnw`)  
+- Docker & Docker Compose (opcional para rodar; **necessário para os testes de integração** — Testcontainers sobe um PostgreSQL real durante `./mvnw verify`)  
 
 ---
 
@@ -85,14 +86,14 @@ Ou defina essas propriedades em `application.yml` / `application.properties` con
 ### Local com Maven
 
 ```bash
-git clone https://github.com/seu-org/donation-backend.git
-cd donation-backend
+git clone https://github.com/Danielarceeno/food-donation.git
+cd food-donation
 
-# build + download dependências
-mvn clean package
+# build + testes (unitários, integração com Testcontainers, checkstyle e gate de cobertura)
+./mvnw clean verify
 
 # roda aplicação
-java -jar target/donation-0.0.1-SNAPSHOT.jar
+java -jar target/donation-0.1.0-SNAPSHOT.jar
 ```
 
 ### Com Docker Compose
@@ -174,7 +175,7 @@ docker-compose up --build -d
 | Método | Rota                        | Descrição                                    |
 | ------ | --------------------------- | -------------------------------------------- |
 | GET    | `/`                         | Health-check (retorna texto simples)         |
-| GET    | `/api/test-email`           | Envia e-mail de teste via SMTP               |
+| GET    | `/api/test-email`           | Envia e-mail de teste via SMTP (**apenas profile `dev`**) |
 
 ---
 
@@ -194,11 +195,15 @@ O bean `ScheduledEmailService` dispara toda manhã (cron: `${MAIL_SCHEDULE_CRON}
 
 ## 🤝 Contribuição
 
+Veja o [guia de contribuição](CONTRIBUTING.md). Em resumo:
+
 1. Faça um _fork_ deste repositório  
 2. Crie uma branch de feature: `git checkout -b feature/nome-da-feature`  
-3. Commit: `git commit -m "feat: descrição sucinta"`  
-4. Push: `git push origin feature/nome-da-feature`  
+3. Garanta que `./mvnw verify` passa  
+4. Commit seguindo Conventional Commits: `git commit -m "feat: descrição sucinta"`  
 5. Abra um _Pull Request_  
+
+Mudanças notáveis são registradas no [CHANGELOG](CHANGELOG.md). Vulnerabilidades de segurança: veja [SECURITY.md](SECURITY.md).
 
 ---
 
