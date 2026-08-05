@@ -1,5 +1,10 @@
 package com.example.donation.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.example.donation.dto.UserRequestDTO;
 import com.example.donation.dto.UserResponseDTO;
 import com.example.donation.entity.User;
@@ -10,6 +15,8 @@ import com.example.donation.exception.FileUploadException;
 import com.example.donation.exception.UserNotFoundException;
 import com.example.donation.mapper.UserMapper;
 import com.example.donation.repository.UserRepository;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,15 +26,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -89,8 +87,7 @@ class UserServiceTest {
         UserRequestDTO req = dto("admin@example.com", UserType.ADMIN);
         when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.createUser(req))
-                .isInstanceOf(SecurityException.class);
+        assertThatThrownBy(() -> service.createUser(req)).isInstanceOf(SecurityException.class);
     }
 
     // --- getUserById ---
@@ -203,7 +200,8 @@ class UserServiceTest {
 
     @Test
     void uploadAvatar_fileTooLarge_throwsFileUploadException() {
-        var file = new MockMultipartFile("file", "photo.jpg", "image/jpeg", new byte[6 * 1024 * 1024]);
+        var file =
+                new MockMultipartFile("file", "photo.jpg", "image/jpeg", new byte[6 * 1024 * 1024]);
 
         assertThatThrownBy(() -> service.uploadAvatar("alice@example.com", file))
                 .isInstanceOf(FileUploadException.class)

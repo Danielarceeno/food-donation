@@ -1,5 +1,6 @@
 package com.example.donation.security;
 
+import java.util.Arrays;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,20 +9,17 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
@@ -36,13 +34,13 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOriginPatterns(Arrays.asList(
-            "https://*.ngrok-free.app",
-            "https://*.ngrok.io",
-            "https://*.zrok.io",
-            "https://*.share.zrok.io",
-            "http://localhost:*"
-        ));
+        config.setAllowedOriginPatterns(
+                Arrays.asList(
+                        "https://*.ngrok-free.app",
+                        "https://*.ngrok.io",
+                        "https://*.zrok.io",
+                        "https://*.share.zrok.io",
+                        "http://localhost:*"));
 
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("*"));
@@ -60,10 +58,10 @@ public class SecurityConfig {
         return new JwtAuthenticationFilter(jwtTokenProvider, userDetailsService) {
             @Override
             public void doFilterInternal(
-                jakarta.servlet.http.HttpServletRequest request,
-                jakarta.servlet.http.HttpServletResponse response,
-                jakarta.servlet.FilterChain filterChain)
-                throws java.io.IOException, jakarta.servlet.ServletException {
+                    jakarta.servlet.http.HttpServletRequest request,
+                    jakarta.servlet.http.HttpServletResponse response,
+                    jakarta.servlet.FilterChain filterChain)
+                    throws java.io.IOException, jakarta.servlet.ServletException {
 
                 // libera preflight (OPTIONS)
                 if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
@@ -83,55 +81,74 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(
+                        session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(
+                        auth ->
+                                auth.requestMatchers(HttpMethod.OPTIONS, "/**")
+                                        .permitAll()
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                        // público
+                                        .requestMatchers("/api/auth/**")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/users")
+                                        .permitAll()
+                                        .requestMatchers("/", "/swagger-ui/**", "/v3/api-docs/**")
+                                        .permitAll()
+                                        .requestMatchers("/uploads/**")
+                                        .permitAll()
+                                        .requestMatchers("/actuator/health", "/actuator/health/**")
+                                        .permitAll()
+                                        .requestMatchers("/actuator/**")
+                                        .hasRole("ADMIN")
 
-                // público
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
-                .requestMatchers("/", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/uploads/**").permitAll()
-                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                .requestMatchers("/actuator/**").hasRole("ADMIN")
+                                        // ITENS
+                                        .requestMatchers(HttpMethod.GET, "/api/itens/**")
+                                        .authenticated()
+                                        .requestMatchers(HttpMethod.POST, "/api/itens/**")
+                                        .hasRole("INSTITUICAO")
+                                        .requestMatchers(HttpMethod.PUT, "/api/itens/**")
+                                        .hasRole("INSTITUICAO")
+                                        .requestMatchers(HttpMethod.DELETE, "/api/itens/**")
+                                        .hasRole("INSTITUICAO")
 
-                // ITENS
-                .requestMatchers(HttpMethod.GET, "/api/itens/**").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/itens/**").hasRole("INSTITUICAO")
-                .requestMatchers(HttpMethod.PUT, "/api/itens/**").hasRole("INSTITUICAO")
-                .requestMatchers(HttpMethod.DELETE, "/api/itens/**").hasRole("INSTITUICAO")
+                                        // DOAÇÕES
+                                        .requestMatchers(HttpMethod.GET, "/api/doacoes/me")
+                                        .hasRole("DOADOR")
+                                        .requestMatchers(HttpMethod.POST, "/api/doacoes")
+                                        .hasRole("DOADOR")
+                                        .requestMatchers(HttpMethod.GET, "/api/doacoes")
+                                        .hasAnyRole("INSTITUICAO", "ADMIN")
+                                        .requestMatchers(HttpMethod.PUT, "/api/doacoes/*")
+                                        .hasRole("DOADOR")
+                                        .requestMatchers(HttpMethod.DELETE, "/api/doacoes/*")
+                                        .hasAnyRole("DOADOR", "ADMIN")
 
-                // DOAÇÕES
-                .requestMatchers(HttpMethod.GET, "/api/doacoes/me").hasRole("DOADOR")
-                .requestMatchers(HttpMethod.POST, "/api/doacoes").hasRole("DOADOR")
-                .requestMatchers(HttpMethod.GET, "/api/doacoes").hasAnyRole("INSTITUICAO", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/doacoes/*").hasRole("DOADOR")
-                .requestMatchers(HttpMethod.DELETE, "/api/doacoes/*").hasAnyRole("DOADOR", "ADMIN")
+                                        // PERFIL
+                                        .requestMatchers(HttpMethod.GET, "/api/users/me")
+                                        .authenticated()
+                                        .requestMatchers(HttpMethod.PUT, "/api/users/me")
+                                        .authenticated()
 
-                // PERFIL
-                .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/users/me").authenticated()
-
-                // ADMIN
-                .requestMatchers(HttpMethod.GET, "/api/users/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
-
-                .anyRequest().authenticated()
-            )
-
-            .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class);
+                                        // ADMIN
+                                        .requestMatchers(HttpMethod.GET, "/api/users/**")
+                                        .hasRole("ADMIN")
+                                        .requestMatchers(HttpMethod.PUT, "/api/users/**")
+                                        .hasRole("ADMIN")
+                                        .requestMatchers(HttpMethod.DELETE, "/api/users/**")
+                                        .hasRole("ADMIN")
+                                        .anyRequest()
+                                        .authenticated())
+                .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
-        throws Exception {
+            throws Exception {
         return config.getAuthenticationManager();
     }
 

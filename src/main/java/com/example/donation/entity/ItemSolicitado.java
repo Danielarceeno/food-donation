@@ -1,10 +1,9 @@
 package com.example.donation.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.time.LocalDateTime;
 import java.util.*;
+import lombok.*;
 
 @Entity
 @Table(name = "itens_solicitados")
@@ -30,11 +29,7 @@ public class ItemSolicitado {
     @JoinColumn(name = "instituicao_id")
     private User solicitante;
 
-    @OneToMany(
-        mappedBy = "item",
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<PontoArrecadacao> pontosArrecadacao = new ArrayList<>();
 

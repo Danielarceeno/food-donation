@@ -35,19 +35,20 @@ public class AdminInitializer {
             return;
         }
 
-        User admin = User.builder()
-            .nomeCompleto("Administrador DoacaoApp")
-            .email(adminEmail)
-            .senha(encoder.encode(adminPassword))
-            .tipo(UserType.ADMIN)
-            .cidade("São Paulo")
-            .bairro("")
-            .rua("")
-            .numero("")
-            .telefone("")
-            .cnpj("")
-            .avatarUrl(null)
-            .build();
+        User admin =
+                User.builder()
+                        .nomeCompleto("Administrador DoacaoApp")
+                        .email(adminEmail)
+                        .senha(encoder.encode(adminPassword))
+                        .tipo(UserType.ADMIN)
+                        .cidade("São Paulo")
+                        .bairro("")
+                        .rua("")
+                        .numero("")
+                        .telefone("")
+                        .cnpj("")
+                        .avatarUrl(null)
+                        .build();
 
         userRepo.save(admin);
     }

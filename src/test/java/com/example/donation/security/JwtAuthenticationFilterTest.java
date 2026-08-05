@@ -1,8 +1,13 @@
 package com.example.donation.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Collections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,12 +17,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
-
-import java.util.Collections;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class JwtAuthenticationFilterTest {
@@ -41,8 +40,11 @@ class JwtAuthenticationFilterTest {
         when(request.getHeader("Authorization")).thenReturn("Bearer valid.token.here");
         when(jwtTokenProvider.validateToken("valid.token.here")).thenReturn(true);
         when(jwtTokenProvider.getUsername("valid.token.here")).thenReturn("alice@example.com");
-        var userDetails = new User("alice@example.com", "pass",
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_DOADOR")));
+        var userDetails =
+                new User(
+                        "alice@example.com",
+                        "pass",
+                        Collections.singletonList(new SimpleGrantedAuthority("ROLE_DOADOR")));
         when(userDetailsService.loadUserByUsername("alice@example.com")).thenReturn(userDetails);
 
         filter.doFilterInternal(request, response, filterChain);

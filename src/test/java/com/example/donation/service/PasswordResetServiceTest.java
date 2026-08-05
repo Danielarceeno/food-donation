@@ -1,5 +1,10 @@
 package com.example.donation.service;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.example.donation.dto.ForgotPasswordRequestDTO;
 import com.example.donation.dto.ResetPasswordRequestDTO;
 import com.example.donation.entity.PasswordResetToken;
@@ -9,6 +14,8 @@ import com.example.donation.exception.EmailNotFoundException;
 import com.example.donation.exception.InvalidTokenException;
 import com.example.donation.repository.PasswordResetTokenRepository;
 import com.example.donation.repository.UserRepository;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,14 +24,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PasswordResetServiceTest {
@@ -46,7 +45,8 @@ class PasswordResetServiceTest {
         ForgotPasswordRequestDTO dto = new ForgotPasswordRequestDTO();
         dto.setEmail("alice@example.com");
 
-        when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user("alice@example.com")));
+        when(userRepository.findByEmail("alice@example.com"))
+                .thenReturn(Optional.of(user("alice@example.com")));
         when(tokenRepository.save(any(PasswordResetToken.class))).thenAnswer(i -> i.getArgument(0));
 
         service.forgotPassword(dto);
@@ -70,11 +70,12 @@ class PasswordResetServiceTest {
     @Test
     void resetPassword_validToken_updatesPasswordAndDeletesToken() {
         User user = user("alice@example.com");
-        PasswordResetToken prt = PasswordResetToken.builder()
-                .token("valid-token")
-                .user(user)
-                .expiryDate(LocalDateTime.now().plusHours(1))
-                .build();
+        PasswordResetToken prt =
+                PasswordResetToken.builder()
+                        .token("valid-token")
+                        .user(user)
+                        .expiryDate(LocalDateTime.now().plusHours(1))
+                        .build();
         ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
         dto.setToken("valid-token");
         dto.setNewPassword("newPassword123");
@@ -101,11 +102,12 @@ class PasswordResetServiceTest {
     @Test
     void resetPassword_expiredToken_deletesTokenAndThrowsInvalidTokenException() {
         User user = user("alice@example.com");
-        PasswordResetToken prt = PasswordResetToken.builder()
-                .token("expired-token")
-                .user(user)
-                .expiryDate(LocalDateTime.now().minusMinutes(1))
-                .build();
+        PasswordResetToken prt =
+                PasswordResetToken.builder()
+                        .token("expired-token")
+                        .user(user)
+                        .expiryDate(LocalDateTime.now().minusMinutes(1))
+                        .build();
         ResetPasswordRequestDTO dto = new ResetPasswordRequestDTO();
         dto.setToken("expired-token");
         when(tokenRepository.findByToken("expired-token")).thenReturn(Optional.of(prt));

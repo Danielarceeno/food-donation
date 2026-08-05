@@ -12,13 +12,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Controller para testar e verificar o envio de e-mail via SMTP.
- */
-@Tag(
-    name = "E-mail",
-    description = "Endpoints para envio e teste de e-mails via SMTP"
-)
+/** Controller para testar e verificar o envio de e-mail via SMTP. */
+@Tag(name = "E-mail", description = "Endpoints para envio e teste de e-mails via SMTP")
 @RestController
 @RequiredArgsConstructor
 public class TestEmailController {
@@ -26,24 +21,20 @@ public class TestEmailController {
     private final JavaMailSender mailSender;
 
     @Operation(
-        summary = "Envia um e-mail de teste",
-        description = "Dispara um e-mail simples para o destinatário configurado no método, validando a configuração SMTP"
-    )
+            summary = "Envia um e-mail de teste",
+            description =
+                    "Dispara um e-mail simples para o destinatário configurado no método, validando a configuração SMTP")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "E-mail de teste enviado com sucesso"),
         @ApiResponse(responseCode = "500", description = "Falha ao enviar o e-mail de teste")
     })
-    @GetMapping(
-        path = "/api/test-email",
-        produces = MediaType.TEXT_PLAIN_VALUE
-    )
+    @GetMapping(path = "/api/test-email", produces = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<String> sendTestEmail() {
         SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setTo("daniel7ar@gmail.com");               // seu e-mail de teste
+        msg.setTo("daniel7ar@gmail.com"); // seu e-mail de teste
         msg.setSubject("🚀 Teste SMTP Gmail");
         msg.setText("Se você recebeu isto, seu SMTP está OK!");
         mailSender.send(msg);
-        return ResponseEntity
-            .ok("E-mail de teste enviado com sucesso!");
+        return ResponseEntity.ok("E-mail de teste enviado com sucesso!");
     }
 }

@@ -2,7 +2,6 @@ package com.example.donation.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data

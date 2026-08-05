@@ -1,5 +1,11 @@
 package com.example.donation.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.example.donation.dto.DoacaoRequestDTO;
 import com.example.donation.dto.DoacaoResponseDTO;
 import com.example.donation.entity.*;
@@ -7,6 +13,9 @@ import com.example.donation.mapper.DoacaoMapper;
 import com.example.donation.repository.DoacaoRepository;
 import com.example.donation.repository.ItemSolicitadoRepository;
 import com.example.donation.repository.UserRepository;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,16 +24,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class DoacaoServiceTest {
@@ -88,7 +87,8 @@ class DoacaoServiceTest {
 
     @Test
     void create_itemNotFound_throwsNoSuchElementException() {
-        when(userRepo.findByEmail("alice@example.com")).thenReturn(Optional.of(doador("alice@example.com")));
+        when(userRepo.findByEmail("alice@example.com"))
+                .thenReturn(Optional.of(doador("alice@example.com")));
         when(itemRepo.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.create(requestDto(99L), "alice@example.com"))
@@ -143,7 +143,8 @@ class DoacaoServiceTest {
     void confirm_byOwner_setsConfirmada() {
         User doador = doador("alice@example.com");
         Doacao d = doacao(1L, doador, StatusDoacao.PENDENTE);
-        DoacaoResponseDTO expected = DoacaoResponseDTO.builder().id(1L).status(StatusDoacao.CONFIRMADA).build();
+        DoacaoResponseDTO expected =
+                DoacaoResponseDTO.builder().id(1L).status(StatusDoacao.CONFIRMADA).build();
 
         when(doacaoRepo.findById(1L)).thenReturn(Optional.of(d));
         when(doacaoRepo.save(d)).thenReturn(d);

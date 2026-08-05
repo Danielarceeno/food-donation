@@ -1,5 +1,11 @@
 package com.example.donation.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.example.donation.dto.ItemSolicitadoRequestDTO;
 import com.example.donation.dto.ItemSolicitadoResponseDTO;
 import com.example.donation.entity.*;
@@ -7,22 +13,15 @@ import com.example.donation.exception.EmailNotFoundException;
 import com.example.donation.repository.DoacaoRepository;
 import com.example.donation.repository.ItemSolicitadoRepository;
 import com.example.donation.repository.UserRepository;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ItemSolicitadoServiceTest {
@@ -35,7 +34,12 @@ class ItemSolicitadoServiceTest {
     // --- helpers ---
 
     private User instituicao(String email) {
-        return User.builder().id(1L).email(email).nomeCompleto("Inst").tipo(UserType.INSTITUICAO).build();
+        return User.builder()
+                .id(1L)
+                .email(email)
+                .nomeCompleto("Inst")
+                .tipo(UserType.INSTITUICAO)
+                .build();
     }
 
     private ItemSolicitadoRequestDTO requestDto() {
@@ -103,8 +107,7 @@ class ItemSolicitadoServiceTest {
     void getById_notFound_throwsNoSuchElementException() {
         when(repo.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getById(99L))
-                .isInstanceOf(NoSuchElementException.class);
+        assertThatThrownBy(() -> service.getById(99L)).isInstanceOf(NoSuchElementException.class);
     }
 
     // --- update ---

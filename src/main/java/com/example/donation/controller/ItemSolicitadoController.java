@@ -1,5 +1,7 @@
 package com.example.donation.controller;
 
+import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME;
+
 import com.example.donation.dto.ItemSolicitadoRequestDTO;
 import com.example.donation.dto.ItemSolicitadoResponseDTO;
 import com.example.donation.entity.Categoria;
@@ -8,9 +10,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
 import jakarta.validation.Valid;
+import java.net.URI;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,13 +24,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.net.URI;
-import java.time.LocalDateTime;
-
-import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME;
 
 @Tag(name = "Itens Solicitados", description = "CRUD e busca paginada de solicitações de itens")
 @RestController
@@ -48,14 +44,14 @@ public class ItemSolicitadoController {
     @PostMapping
     @PreAuthorize("hasRole('INSTITUICAO')")
     public ResponseEntity<ItemSolicitadoResponseDTO> create(
-        @Valid @RequestBody ItemSolicitadoRequestDTO dto,
-        @AuthenticationPrincipal UserDetails ud
-    ) {
+            @Valid @RequestBody ItemSolicitadoRequestDTO dto,
+            @AuthenticationPrincipal UserDetails ud) {
         ItemSolicitadoResponseDTO created = service.create(dto, ud.getUsername());
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-            .path("/{id}")
-            .buildAndExpand(created.getId())
-            .toUri();
+        URI location =
+                ServletUriComponentsBuilder.fromCurrentRequest()
+                        .path("/{id}")
+                        .buildAndExpand(created.getId())
+                        .toUri();
         return ResponseEntity.created(location).body(created);
     }
 
@@ -64,10 +60,9 @@ public class ItemSolicitadoController {
     @GetMapping("/me")
     @PreAuthorize("hasRole('INSTITUICAO')")
     public ResponseEntity<Page<ItemSolicitadoResponseDTO>> listMine(
-        @AuthenticationPrincipal UserDetails ud,
-        @PageableDefault(size = 10, sort = "dataCriacao", direction = Sort.Direction.DESC)
-        Pageable pageable
-    ) {
+            @AuthenticationPrincipal UserDetails ud,
+            @PageableDefault(size = 10, sort = "dataCriacao", direction = Sort.Direction.DESC)
+                    Pageable pageable) {
         return ResponseEntity.ok(service.listByInstituicao(ud.getUsername(), pageable));
     }
 
@@ -76,18 +71,16 @@ public class ItemSolicitadoController {
     @GetMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<ItemSolicitadoResponseDTO>> list(
-        @RequestParam(value = "search", required = false) String title,
-        @RequestParam(value = "categoria", required = false) Categoria categoria,
-        @RequestParam(value = "dataFrom", required = false)
-        @DateTimeFormat(iso = DATE_TIME) LocalDateTime dataFrom,
-        @RequestParam(value = "dataTo", required = false)
-        @DateTimeFormat(iso = DATE_TIME) LocalDateTime dataTo,
-        @RequestParam(value = "cidade", required = false) String cidade,
-        @PageableDefault(size = 10, sort = "dataCriacao") Pageable pageable
-    ) {
-        Page<ItemSolicitadoResponseDTO> page = service.search(
-            title, categoria, dataFrom, dataTo, cidade, pageable
-        );
+            @RequestParam(value = "search", required = false) String title,
+            @RequestParam(value = "categoria", required = false) Categoria categoria,
+            @RequestParam(value = "dataFrom", required = false) @DateTimeFormat(iso = DATE_TIME)
+                    LocalDateTime dataFrom,
+            @RequestParam(value = "dataTo", required = false) @DateTimeFormat(iso = DATE_TIME)
+                    LocalDateTime dataTo,
+            @RequestParam(value = "cidade", required = false) String cidade,
+            @PageableDefault(size = 10, sort = "dataCriacao") Pageable pageable) {
+        Page<ItemSolicitadoResponseDTO> page =
+                service.search(title, categoria, dataFrom, dataTo, cidade, pageable);
         return ResponseEntity.ok(page);
     }
 
@@ -110,12 +103,12 @@ public class ItemSolicitadoController {
         @ApiResponse(responseCode = "404", description = "ID não encontrado")
     })
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('INSTITUICAO') and @itemSolicitadoService.isOwner(#id, authentication.name)")
+    @PreAuthorize(
+            "hasRole('INSTITUICAO') and @itemSolicitadoService.isOwner(#id, authentication.name)")
     public ResponseEntity<ItemSolicitadoResponseDTO> update(
-        @PathVariable Long id,
-        @Valid @RequestBody ItemSolicitadoRequestDTO dto,
-        @AuthenticationPrincipal UserDetails ud
-    ) {
+            @PathVariable Long id,
+            @Valid @RequestBody ItemSolicitadoRequestDTO dto,
+            @AuthenticationPrincipal UserDetails ud) {
         return ResponseEntity.ok(service.update(id, dto, ud.getUsername()));
     }
 
@@ -126,11 +119,10 @@ public class ItemSolicitadoController {
         @ApiResponse(responseCode = "404", description = "ID não encontrado")
     })
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('INSTITUICAO') and @itemSolicitadoService.isOwner(#id, authentication.name)")
+    @PreAuthorize(
+            "hasRole('INSTITUICAO') and @itemSolicitadoService.isOwner(#id, authentication.name)")
     public ResponseEntity<Void> delete(
-        @PathVariable Long id,
-        @AuthenticationPrincipal UserDetails ud
-    ) {
+            @PathVariable Long id, @AuthenticationPrincipal UserDetails ud) {
         service.delete(id, ud.getUsername());
         return ResponseEntity.noContent().build();
     }

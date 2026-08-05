@@ -34,6 +34,12 @@ jobs:
       - name: Ensure mvnw is executable
         run: chmod +x mvnw
 
+      - name: Check formatting (Spotless)
+        run: ./mvnw -B spotless:check
+
+      - name: Lint (Checkstyle)
+        run: ./mvnw -B checkstyle:check
+
       - name: Build and test
         run: ./mvnw -B verify
 
@@ -51,6 +57,13 @@ jobs:
         with:
           name: jacoco-report
           path: target/site/jacoco/
+
+      - name: Upload Checkstyle report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkstyle-report
+          path: target/checkstyle-result.xml
 
   docker-build:
     runs-on: ubuntu-latest

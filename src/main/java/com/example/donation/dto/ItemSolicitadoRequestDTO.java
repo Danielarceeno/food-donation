@@ -3,9 +3,8 @@ package com.example.donation.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 @Data
 public class ItemSolicitadoRequestDTO {
@@ -20,9 +19,10 @@ public class ItemSolicitadoRequestDTO {
     private String categoria;
 
     /**
-     * Pelo menos um endereço de ponto de arrecadação.
-     * Cada elemento da lista também não pode ser vazio.
+     * Pelo menos um endereço de ponto de arrecadação. Cada elemento da lista também não pode ser
+     * vazio.
      */
     @NotEmpty(message = "É necessário pelo menos um ponto de arrecadação")
-    private List<@NotBlank(message = "Endereço do ponto de arrecadação não pode ser vazio") String> pontosArrecadacao;
+    private List<@NotBlank(message = "Endereço do ponto de arrecadação não pode ser vazio") String>
+            pontosArrecadacao;
 }
