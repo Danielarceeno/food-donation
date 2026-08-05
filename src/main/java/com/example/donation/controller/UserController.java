@@ -77,6 +77,7 @@ public class UserController {
     @Operation(summary = "Busca usuário por ID")
     @ApiResponse(responseCode = "200", description = "Usuário encontrado")
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
         return ResponseEntity.ok(userService.getUserById(id));
     }
@@ -87,6 +88,7 @@ public class UserController {
         @ApiResponse(responseCode = "404", description = "ID não existe")
     })
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponseDTO> updateUser(
         @PathVariable Long id,
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
