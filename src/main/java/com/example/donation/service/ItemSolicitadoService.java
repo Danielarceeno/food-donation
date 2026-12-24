@@ -57,7 +57,7 @@ public class ItemSolicitadoService {
             LocalDateTime dataTo,
             String cidade,
             Pageable pageable) {
-        Specification<ItemSolicitado> spec = Specification.where(null);
+        Specification<ItemSolicitado> spec = Specification.unrestricted();
         if (title != null && !title.isBlank()) {
             spec =
                     spec.and(

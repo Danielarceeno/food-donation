@@ -1,7 +1,7 @@
 # DonationApp – Backend Spring Boot
 
 [![Java 17](https://img.shields.io/badge/Java-17-blue)](https://adoptium.net/)  
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.4-green)](https://spring.io/projects/spring-boot)  
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-green)](https://spring.io/projects/spring-boot)  
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## 📦 Visão Geral
@@ -16,7 +16,7 @@ Também há papel **ADMIN** para operações administrativas (listar/deletar qua
 ## 🚀 Tecnologias
 
 - **Java 17**  
-- **Spring Boot 3.4.4**  
+- **Spring Boot 3.5.16**  
 - **Spring Security** (JWT)  
 - **Hibernate JPA**  
 - **MapStruct** (DTO ↔︎ Entity)  
