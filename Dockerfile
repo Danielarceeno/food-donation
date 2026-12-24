@@ -4,6 +4,8 @@ WORKDIR /app
 
 COPY pom.xml .
 
+COPY libs ./libs
+
 RUN mvn dependency:go-offline -B
 
 COPY src ./src

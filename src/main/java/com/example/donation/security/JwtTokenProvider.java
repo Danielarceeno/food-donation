@@ -32,7 +32,7 @@ public class JwtTokenProvider {
     public void init() {
         this.secretKey = Keys.hmacShaKeyFor(secretKeyString.getBytes(StandardCharsets.UTF_8));
         // Só usamos JWS sem compressão. Desabilita zip e JWE para que um token não possa
-        // esgotar a memória ao ser descomprimido (CVE-2026-142242, sem versão corrigida do jjwt).
+        // esgotar a memória ao ser descomprimido (CVE-2026-142242).
         this.parser =
                 Jwts.parser()
                         .verifyWith(secretKey)
