@@ -1,0 +1,1051 @@
+diff --git a/api/pom.xml b/api/pom.xml
+index bc486c8..67dbfb1 100644
+--- a/api/pom.xml
++++ b/api/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../pom.xml</relativePath>
+     </parent>
+ 
+diff --git a/api/src/main/java/io/jsonwebtoken/JwtParserBuilder.java b/api/src/main/java/io/jsonwebtoken/JwtParserBuilder.java
+index 7993669..566d217 100644
+--- a/api/src/main/java/io/jsonwebtoken/JwtParserBuilder.java
++++ b/api/src/main/java/io/jsonwebtoken/JwtParserBuilder.java
+@@ -96,6 +96,27 @@ public interface JwtParserBuilder extends Builder<JwtParser> {
+      */
+     JwtParserBuilder unsecuredDecompression();
+ 
++    /**
++     * Sets the maximum number of bytes a compressed JWT payload may decompress to. Parsing a JWT with a 'zip'
++     * (Compression) header whose payload decompresses to more bytes throws a {@link CompressionException}.
++     *
++     * <p>A small, highly compressed payload can expand to a very large size when decompressed. For example, a JWE
++     * can be created by anyone that knows the recipient's public key, and it is decompressed after it is decrypted.
++     * Limiting the decompressed size helps mitigate such Denial of Service attacks.</p>
++     *
++     * <p>If this method is not called, the maximum is the larger of 250 KiB (256,000 bytes) or 10 times the size of
++     * the compressed payload. A value of {@code 0} disables the limit entirely, which is not recommended when
++     * parsing JWTs from untrusted parties.</p>
++     *
++     * @param maxBytes the maximum number of bytes a compressed payload may decompress to, or {@code 0} for no limit.
++     * @return the builder for method chaining.
++     * @throws IllegalArgumentException if {@code maxBytes} is negative.
++     * @see <a href="https://www.usenix.org/system/files/conference/usenixsecurity15/sec15-paper-pellegrino.pdf">In the
++     * Compression Hornet’s Nest: A Security Study of Data Compression in Network Services</a>
++     * @since 0.13.0-donation.1
++     */
++    JwtParserBuilder maxDecompressedSize(long maxBytes) throws IllegalArgumentException;
++
+     /**
+      * Configures the {@link ProtectedHeader} parameter names used in JWT extensions supported by the application. If
+      * the parser encounters a Protected JWT that {@link ProtectedHeader#getCritical() requires} extensions, and
+diff --git a/bom/pom.xml b/bom/pom.xml
+index bf07b41..ed0974b 100644
+--- a/bom/pom.xml
++++ b/bom/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../pom.xml</relativePath>
+     </parent>
+ 
+@@ -40,34 +40,34 @@
+             <dependency>
+                 <groupId>io.jsonwebtoken</groupId>
+                 <artifactId>jjwt</artifactId>
+-                <version>0.13.0</version>
++                <version>0.13.0-donation.1</version>
+             </dependency>
+             <dependency>
+                 <groupId>io.jsonwebtoken</groupId>
+                 <artifactId>jjwt-api</artifactId>
+-                <version>0.13.0</version>
++                <version>0.13.0-donation.1</version>
+             </dependency>
+             <dependency>
+                 <groupId>io.jsonwebtoken</groupId>
+                 <artifactId>jjwt-impl</artifactId>
+-                <version>0.13.0</version>
++                <version>0.13.0-donation.1</version>
+             </dependency>
+ 
+             <!-- Extensions -->
+             <dependency>
+                 <groupId>io.jsonwebtoken</groupId>
+                 <artifactId>jjwt-orgjson</artifactId>
+-                <version>0.13.0</version>
++                <version>0.13.0-donation.1</version>
+             </dependency>
+             <dependency>
+                 <groupId>io.jsonwebtoken</groupId>
+                 <artifactId>jjwt-gson</artifactId>
+-                <version>0.13.0</version>
++                <version>0.13.0-donation.1</version>
+             </dependency>
+             <dependency>
+                 <groupId>io.jsonwebtoken</groupId>
+                 <artifactId>jjwt-jackson</artifactId>
+-                <version>0.13.0</version>
++                <version>0.13.0-donation.1</version>
+             </dependency>
+         </dependencies>
+     </dependencyManagement>
+diff --git a/extensions/gson/pom.xml b/extensions/gson/pom.xml
+index a5db76d..b471bce 100644
+--- a/extensions/gson/pom.xml
++++ b/extensions/gson/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../../pom.xml</relativePath>
+     </parent>
+ 
+diff --git a/extensions/jackson/pom.xml b/extensions/jackson/pom.xml
+index 20e7cb9..ce828ab 100644
+--- a/extensions/jackson/pom.xml
++++ b/extensions/jackson/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../../pom.xml</relativePath>
+     </parent>
+ 
+diff --git a/extensions/orgjson/pom.xml b/extensions/orgjson/pom.xml
+index c07b742..dc03f08 100644
+--- a/extensions/orgjson/pom.xml
++++ b/extensions/orgjson/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../../pom.xml</relativePath>
+     </parent>
+ 
+diff --git a/extensions/pom.xml b/extensions/pom.xml
+index ff4e7bd..e3a9d3b 100644
+--- a/extensions/pom.xml
++++ b/extensions/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../pom.xml</relativePath>
+     </parent>
+ 
+diff --git a/impl/pom.xml b/impl/pom.xml
+index 465e75d..8825927 100644
+--- a/impl/pom.xml
++++ b/impl/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../pom.xml</relativePath>
+     </parent>
+ 
+diff --git a/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParser.java b/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParser.java
+index 622f5d7..dc0c1fa 100644
+--- a/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParser.java
++++ b/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParser.java
+@@ -38,6 +38,7 @@ import io.jsonwebtoken.PrematureJwtException;
+ import io.jsonwebtoken.ProtectedHeader;
+ import io.jsonwebtoken.SigningKeyResolver;
+ import io.jsonwebtoken.UnsupportedJwtException;
++import io.jsonwebtoken.impl.compression.DecompressionLimit;
+ import io.jsonwebtoken.impl.io.AbstractParser;
+ import io.jsonwebtoken.impl.io.BytesInputStream;
+ import io.jsonwebtoken.impl.io.CharSequenceReader;
+@@ -212,12 +213,15 @@ public class DefaultJwtParser extends AbstractParser<Jwt<?, ?>> implements JwtPa
+ 
+     private final long allowedClockSkewMillis;
+ 
++    private final DecompressionLimit decompressionLimit;
++
+     //SigningKeyResolver will be removed for 1.0:
+     @SuppressWarnings("deprecation")
+     DefaultJwtParser(Provider provider,
+                      SigningKeyResolver signingKeyResolver,
+                      boolean unsecured,
+                      boolean unsecuredDecompression,
++                     DecompressionLimit decompressionLimit,
+                      Locator<? extends Key> keyLocator,
+                      Clock clock,
+                      Set<String> critical,
+@@ -233,6 +237,7 @@ public class DefaultJwtParser extends AbstractParser<Jwt<?, ?>> implements JwtPa
+         this.provider = provider;
+         this.unsecured = unsecured;
+         this.unsecuredDecompression = unsecuredDecompression;
++        this.decompressionLimit = Assert.notNull(decompressionLimit, "DecompressionLimit cannot be null.");
+         this.signingKeyResolver = signingKeyResolver;
+         this.keyLocator = Assert.notNull(keyLocator, "Key Locator cannot be null.");
+         this.clock = Assert.notNull(clock, "Clock cannot be null.");
+@@ -588,7 +593,7 @@ public class DefaultJwtParser extends AbstractParser<Jwt<?, ?>> implements JwtPa
+                     throw new UnsupportedJwtException(msg);
+                 }
+             }
+-            payload = payload.decompress(compressionAlgorithm);
++            payload = payload.decompress(compressionAlgorithm, this.decompressionLimit);
+         }
+ 
+         Claims claims = null;
+diff --git a/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParserBuilder.java b/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParserBuilder.java
+index e113064..24fdc30 100644
+--- a/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParserBuilder.java
++++ b/impl/src/main/java/io/jsonwebtoken/impl/DefaultJwtParserBuilder.java
+@@ -23,6 +23,7 @@ import io.jsonwebtoken.JwtParserBuilder;
+ import io.jsonwebtoken.Jwts;
+ import io.jsonwebtoken.Locator;
+ import io.jsonwebtoken.SigningKeyResolver;
++import io.jsonwebtoken.impl.compression.DecompressionLimit;
+ import io.jsonwebtoken.impl.io.DelegateStringDecoder;
+ import io.jsonwebtoken.impl.io.StandardCompressionAlgorithms;
+ import io.jsonwebtoken.impl.lang.DefaultNestedCollection;
+@@ -80,6 +81,8 @@ public class DefaultJwtParserBuilder implements JwtParserBuilder {
+ 
+     private boolean unsecuredDecompression = false;
+ 
++    private DecompressionLimit decompressionLimit = DecompressionLimit.DEFAULT;
++
+     private Locator<? extends Key> keyLocator;
+ 
+     @SuppressWarnings("deprecation") //TODO: remove for 1.0
+@@ -124,6 +127,12 @@ public class DefaultJwtParserBuilder implements JwtParserBuilder {
+         return this;
+     }
+ 
++    @Override
++    public JwtParserBuilder maxDecompressedSize(long maxBytes) throws IllegalArgumentException {
++        this.decompressionLimit = DecompressionLimit.of(maxBytes);
++        return this;
++    }
++
+     @Override
+     public JwtParserBuilder provider(Provider provider) {
+         this.provider = provider;
+@@ -413,6 +422,7 @@ public class DefaultJwtParserBuilder implements JwtParserBuilder {
+                 signingKeyResolver,
+                 unsecured,
+                 unsecuredDecompression,
++                decompressionLimit,
+                 keyLocator,
+                 clock,
+                 critical,
+diff --git a/impl/src/main/java/io/jsonwebtoken/impl/Payload.java b/impl/src/main/java/io/jsonwebtoken/impl/Payload.java
+index 121a3ec..10e7354 100644
+--- a/impl/src/main/java/io/jsonwebtoken/impl/Payload.java
++++ b/impl/src/main/java/io/jsonwebtoken/impl/Payload.java
+@@ -16,8 +16,8 @@
+ package io.jsonwebtoken.impl;
+ 
+ import io.jsonwebtoken.Claims;
+-import io.jsonwebtoken.CompressionCodec;
+ import io.jsonwebtoken.Jwts;
++import io.jsonwebtoken.impl.compression.DecompressionLimit;
+ import io.jsonwebtoken.impl.io.Streams;
+ import io.jsonwebtoken.impl.lang.Bytes;
+ import io.jsonwebtoken.io.CompressionAlgorithm;
+@@ -121,16 +121,16 @@ class Payload {
+         return this.zip != null ? zip.compress(out) : out;
+     }
+ 
+-    public Payload decompress(CompressionAlgorithm alg) {
++    public Payload decompress(CompressionAlgorithm alg, DecompressionLimit limit) {
+         Assert.notNull(alg, "CompressionAlgorithm cannot be null.");
++        Assert.notNull(limit, "DecompressionLimit cannot be null.");
+         Payload payload = this;
+         if (!isString() && isConsumable()) {
+             if (alg.equals(Jwts.ZIP.DEF) && !Bytes.isEmpty(this.bytes)) { // backwards compatibility
+-                byte[] data = ((CompressionCodec) alg).decompress(this.bytes);
++                byte[] data = limit.decompress(alg, this.bytes);
+                 payload = new Payload(claims, string, data, null, getContentType());
+             } else {
+-                InputStream in = toInputStream();
+-                in = alg.decompress(in);
++                InputStream in = limit.decompress(alg, toInputStream());
+                 payload = new Payload(claims, string, bytes, in, getContentType());
+             }
+             payload.setClaimsExpected(claimsExpected);
+diff --git a/impl/src/main/java/io/jsonwebtoken/impl/compression/DecompressionLimit.java b/impl/src/main/java/io/jsonwebtoken/impl/compression/DecompressionLimit.java
+new file mode 100644
+index 0000000..f25519d
+--- /dev/null
++++ b/impl/src/main/java/io/jsonwebtoken/impl/compression/DecompressionLimit.java
+@@ -0,0 +1,201 @@
++/*
++ * Copyright © 2026 jsonwebtoken.io
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package io.jsonwebtoken.impl.compression;
++
++import io.jsonwebtoken.CompressionException;
++import io.jsonwebtoken.impl.io.CountingInputStream;
++import io.jsonwebtoken.impl.io.Streams;
++import io.jsonwebtoken.io.CompressionAlgorithm;
++import io.jsonwebtoken.lang.Assert;
++import io.jsonwebtoken.lang.Objects;
++
++import java.io.ByteArrayOutputStream;
++import java.io.FilterInputStream;
++import java.io.IOException;
++import java.io.InputStream;
++
++/**
++ * Upper bound on the number of bytes a compressed JWT payload may decompress to.
++ *
++ * <p>The {@link #DEFAULT default} limit is the larger of {@link #DEFAULT_MIN_SIZE} bytes or
++ * {@link #DEFAULT_RATIO} times the number of compressed bytes. A limit created with {@link #of(long)} is a fixed
++ * number of bytes, or no limit at all when that number is zero.</p>
++ *
++ * @since 0.13.0-donation.1
++ */
++public final class DecompressionLimit {
++
++    public static final long DEFAULT_MIN_SIZE = 250L * 1024L;
++
++    public static final long DEFAULT_RATIO = 10L;
++
++    public static final DecompressionLimit DEFAULT = new DecompressionLimit(-1L);
++
++    private static final String EXCEEDED_MSG = "Decompressed payload exceeds the maximum allowed size of %s bytes. " +
++            "The larger payload is rejected to help mitigate potential Denial of Service attacks. A different " +
++            "limit may be configured with JwtParserBuilder#maxDecompressedSize.";
++
++    private final long maxSize; // < 0: default rule, 0: unlimited, > 0: fixed
++
++    private DecompressionLimit(long maxSize) {
++        this.maxSize = maxSize;
++    }
++
++    /**
++     * Returns a limit of {@code maxSize} bytes, or no limit if {@code maxSize} is zero.
++     *
++     * @param maxSize the maximum number of decompressed bytes, or zero for no limit
++     * @return the limit
++     * @throws IllegalArgumentException if {@code maxSize} is negative
++     */
++    public static DecompressionLimit of(long maxSize) {
++        Assert.isTrue(maxSize >= 0, "maxDecompressedSize cannot be negative.");
++        return new DecompressionLimit(maxSize);
++    }
++
++    long getMaxSize(long compressedSize) {
++        if (maxSize > 0) return maxSize;
++        if (maxSize == 0) return Long.MAX_VALUE;
++        long ratioSize = compressedSize > Long.MAX_VALUE / DEFAULT_RATIO ? Long.MAX_VALUE : compressedSize * DEFAULT_RATIO;
++        return Math.max(DEFAULT_MIN_SIZE, ratioSize);
++    }
++
++    /**
++     * Returns the decompressed form of {@code compressed}, failing once more bytes than allowed have been read.
++     *
++     * @param alg        the compression algorithm
++     * @param compressed the compressed stream
++     * @return the bounded decompressed stream
++     */
++    public InputStream decompress(CompressionAlgorithm alg, InputStream compressed) {
++        Assert.notNull(alg, "CompressionAlgorithm cannot be null.");
++        if (maxSize == 0) {
++            return alg.decompress(compressed);
++        }
++        CountingInputStream counted = new CountingInputStream(compressed);
++        return new BoundedInputStream(alg.decompress(counted), counted);
++    }
++
++    /**
++     * Returns the decompressed form of {@code compressed}, failing if it is larger than allowed.
++     *
++     * @param alg        the compression algorithm
++     * @param compressed the compressed bytes
++     * @return the decompressed bytes
++     */
++    public byte[] decompress(CompressionAlgorithm alg, byte[] compressed) {
++        InputStream in = decompress(alg, Streams.of(compressed));
++        try {
++            return read(in);
++        } catch (IOException e) {
++            if (alg instanceof DeflateCompressionAlgorithm) {
++                try {
++                    return ((DeflateCompressionAlgorithm) alg).doDecompressBackCompat(compressed,
++                            getMaxSize(compressed.length));
++                } catch (IOException ignored) {
++                }
++            }
++            throw new CompressionException("Decompression failed. Cause: " + e.getMessage(), e);
++        } finally {
++            Objects.nullSafeClose(in);
++        }
++    }
++
++    private static byte[] read(InputStream in) throws IOException {
++        ByteArrayOutputStream out = new ByteArrayOutputStream(512);
++        byte[] buffer = new byte[512];
++        int read = 0;
++        while (read != Streams.EOF) {
++            read = in.read(buffer); //assignment separate from loop invariant check for code coverage checks
++            if (read > 0) out.write(buffer, 0, read);
++        }
++        return out.toByteArray();
++    }
++
++    static CompressionException exceeded(long max) {
++        return new CompressionException(String.format(EXCEEDED_MSG, max));
++    }
++
++    private final class BoundedInputStream extends FilterInputStream {
++
++        private final CountingInputStream compressed;
++        private long count = 0;
++        private long exceededMax = -1;
++
++        private BoundedInputStream(InputStream decompressed, CountingInputStream compressed) {
++            super(decompressed);
++            this.compressed = compressed;
++        }
++
++        private void assertNotExceeded() {
++            if (exceededMax >= 0) throw exceeded(exceededMax);
++        }
++
++        private void add(long n) {
++            if (n > 0) {
++                count += n;
++                long max = getMaxSize(compressed.getCount());
++                if (count > max) {
++                    exceededMax = max;
++                    throw exceeded(max);
++                }
++            }
++        }
++
++        @Override
++        public int read() throws IOException {
++            assertNotExceeded();
++            int next = super.read();
++            add(next == Streams.EOF ? 0 : 1);
++            return next;
++        }
++
++        @Override
++        public int read(byte[] b) throws IOException {
++            return read(b, 0, b.length);
++        }
++
++        @Override
++        public int read(byte[] b, int off, int len) throws IOException {
++            assertNotExceeded();
++            int n = super.read(b, off, len);
++            add(n);
++            return n;
++        }
++
++        @Override
++        public long skip(long n) throws IOException {
++            assertNotExceeded();
++            long skipped = super.skip(n);
++            add(skipped);
++            return skipped;
++        }
++
++        @Override
++        public boolean markSupported() {
++            return false;
++        }
++
++        @Override
++        public synchronized void mark(int readlimit) {
++        }
++
++        @Override
++        public synchronized void reset() throws IOException {
++            throw new IOException("mark/reset not supported");
++        }
++    }
++}
+diff --git a/impl/src/main/java/io/jsonwebtoken/impl/compression/DeflateCompressionAlgorithm.java b/impl/src/main/java/io/jsonwebtoken/impl/compression/DeflateCompressionAlgorithm.java
+index 473f7bb..6db01a6 100644
+--- a/impl/src/main/java/io/jsonwebtoken/impl/compression/DeflateCompressionAlgorithm.java
++++ b/impl/src/main/java/io/jsonwebtoken/impl/compression/DeflateCompressionAlgorithm.java
+@@ -72,11 +72,32 @@ public class DeflateCompressionAlgorithm extends AbstractCompressionAlgorithm {
+      */
+     // package protected on purpose
+     byte[] doDecompressBackCompat(byte[] compressed) throws IOException {
++        return doDecompressBackCompat(compressed, Long.MAX_VALUE);
++    }
++
++    /**
++     * Same as {@link #doDecompressBackCompat(byte[])}, failing with a {@link io.jsonwebtoken.CompressionException} if
++     * more than {@code maxSize} bytes would be produced.
++     *
++     * @param compressed the compressed byte array
++     * @param maxSize    the maximum number of decompressed bytes
++     * @return decompressed bytes
++     * @throws IOException if unable to decompress using the 0.10.6 and earlier logic
++     * @since 0.13.0-donation.1
++     */
++    // package protected on purpose
++    byte[] doDecompressBackCompat(byte[] compressed, final long maxSize) throws IOException {
+         InflaterOutputStream inflaterOutputStream = null;
+         ByteArrayOutputStream decompressedOutputStream = null;
+ 
+         try {
+-            decompressedOutputStream = new ByteArrayOutputStream();
++            decompressedOutputStream = new ByteArrayOutputStream() {
++                @Override
++                public synchronized void write(byte[] b, int off, int len) { // InflaterOutputStream only calls this
++                    if ((long) count + len > maxSize) throw DecompressionLimit.exceeded(maxSize);
++                    super.write(b, off, len);
++                }
++            };
+             inflaterOutputStream = new InflaterOutputStream(decompressedOutputStream);
+             inflaterOutputStream.write(compressed);
+             inflaterOutputStream.flush();
+diff --git a/impl/src/main/java/io/jsonwebtoken/impl/io/Streams.java b/impl/src/main/java/io/jsonwebtoken/impl/io/Streams.java
+index cd10bff..acd593d 100644
+--- a/impl/src/main/java/io/jsonwebtoken/impl/io/Streams.java
++++ b/impl/src/main/java/io/jsonwebtoken/impl/io/Streams.java
+@@ -15,6 +15,7 @@
+  */
+ package io.jsonwebtoken.impl.io;
+ 
++import io.jsonwebtoken.CompressionException;
+ import io.jsonwebtoken.impl.lang.Bytes;
+ import io.jsonwebtoken.lang.Assert;
+ import io.jsonwebtoken.lang.Objects;
+@@ -161,6 +162,8 @@ public class Streams {
+         Assert.hasText(ioExMsg, "IO Exception Message cannot be null or empty.");
+         try {
+             return c.call();
++        } catch (CompressionException e) {
++            throw e;
+         } catch (Throwable t) {
+             String msg = "IO failure: " + ioExMsg;
+             if (!msg.endsWith(".")) {
+diff --git a/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserBuilderTest.groovy b/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserBuilderTest.groovy
+index ef2ab49..cb62c85 100644
+--- a/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserBuilderTest.groovy
++++ b/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserBuilderTest.groovy
+@@ -152,6 +152,18 @@ class DefaultJwtParserBuilderTest {
+         assertEquals 'bar', p.verifyWith(key).build().parseSignedClaims(jws).getPayload().get('foo')
+     }
+ 
++    @Test
++    void testMaxDecompressedSize() {
++        assertSame builder, builder.maxDecompressedSize(0)
++        assertSame builder, builder.maxDecompressedSize(1)
++        builder.build()
++    }
++
++    @Test(expected = IllegalArgumentException)
++    void testNegativeMaxDecompressedSize() {
++        builder.maxDecompressedSize(-1)
++    }
++
+     @Test
+     void testMaxAllowedClockSkewSeconds() {
+         long max = Long.MAX_VALUE / 1000 as long
+diff --git a/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserDecompressionLimitTest.groovy b/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserDecompressionLimitTest.groovy
+new file mode 100644
+index 0000000..38243ed
+--- /dev/null
++++ b/impl/src/test/groovy/io/jsonwebtoken/impl/DefaultJwtParserDecompressionLimitTest.groovy
+@@ -0,0 +1,175 @@
++/*
++ * Copyright © 2026 jsonwebtoken.io
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package io.jsonwebtoken.impl
++
++import io.jsonwebtoken.CompressionCodec
++import io.jsonwebtoken.CompressionCodecResolver
++import io.jsonwebtoken.CompressionException
++import io.jsonwebtoken.Header
++import io.jsonwebtoken.Jwts
++import io.jsonwebtoken.io.CompressionAlgorithm
++import org.junit.Test
++
++import java.security.KeyPair
++
++import static org.junit.Assert.*
++
++/**
++ * @since 0.13.0-donation.1
++ */
++class DefaultJwtParserDecompressionLimitTest {
++
++    private static final int MIB = 1024 * 1024
++
++    private static final KeyPair PAIR = Jwts.SIG.RS256.keyPair().build()
++
++    private static final List<CompressionAlgorithm> ALGS = [Jwts.ZIP.DEF, Jwts.ZIP.GZIP]
++
++    private static String jwe(byte[] content, CompressionAlgorithm alg) {
++        // only the recipient's public key is needed to create this JWE
++        return Jwts.builder().content(content).compressWith(alg)
++                .encryptWith(PAIR.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A128GCM).compact()
++    }
++
++    private static void assertExceeded(Closure c) {
++        try {
++            c.call()
++            fail()
++        } catch (CompressionException expected) {
++            assertTrue expected.getMessage(), expected.getMessage().startsWith(
++                    'Decompressed payload exceeds the maximum allowed size of 256000 bytes.')
++        }
++    }
++
++    @Test
++    void testJweDecompressionBombRejectedByDefault() {
++        for (CompressionAlgorithm alg : ALGS) {
++            String jwe = jwe(new byte[8 * MIB], alg)
++            assertTrue jwe.length() < 64 * 1024
++            assertExceeded { Jwts.parser().decryptWith(PAIR.getPrivate()).build().parseEncryptedContent(jwe) }
++        }
++    }
++
++    @Test
++    void testJweClaimsDecompressionBombRejectedByDefault() {
++        String jwe = Jwts.builder().claim('data', 'a' * MIB).compressWith(Jwts.ZIP.DEF)
++                .encryptWith(PAIR.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A128GCM).compact()
++        assertExceeded { Jwts.parser().decryptWith(PAIR.getPrivate()).build().parseEncryptedClaims(jwe) }
++    }
++
++    @Test
++    void testJwsDecompressionBombRejectedByDefault() {
++        def key = Jwts.SIG.HS256.key().build()
++        String jws = Jwts.builder().content(new byte[8 * MIB]).compressWith(Jwts.ZIP.GZIP).signWith(key).compact()
++        assertExceeded { Jwts.parser().verifyWith(key).build().parseSignedContent(jws) }
++    }
++
++    @Test
++    void testJwsClaimsDecompressionBombRejectedByDefault() {
++        def key = Jwts.SIG.HS256.key().build()
++        for (CompressionAlgorithm alg : ALGS) {
++            String jws = Jwts.builder().claim('data', 'a' * MIB).compressWith(alg).signWith(key).compact()
++            assertExceeded { Jwts.parser().verifyWith(key).build().parseSignedClaims(jws) }
++        }
++    }
++
++    @Test
++    void testUnsecuredDecompressionBombRejectedByDefault() {
++        for (CompressionAlgorithm alg : ALGS) {
++            String jwt = Jwts.builder().content(new byte[8 * MIB]).compressWith(alg).compact()
++            assertExceeded { Jwts.parser().unsecured().unsecuredDecompression().build().parse(jwt) }
++        }
++    }
++
++    @Test
++    void testCustomCompressionAlgorithmDecompressionBombRejectedByDefault() {
++        CompressionAlgorithm custom = new CompressionAlgorithm() {
++            @Override
++            String getId() {
++                return 'CUSTOM'
++            }
++
++            @Override
++            OutputStream compress(OutputStream out) {
++                return Jwts.ZIP.GZIP.compress(out)
++            }
++
++            @Override
++            InputStream decompress(InputStream inputStream) {
++                return Jwts.ZIP.GZIP.decompress(inputStream)
++            }
++        }
++        String jwe = jwe(new byte[8 * MIB], custom)
++        assertExceeded {
++            Jwts.parser().decryptWith(PAIR.getPrivate()).zip().add(custom).and().build().parseEncryptedContent(jwe)
++        }
++    }
++
++    @Test
++    void testCompressionCodecResolverDecompressionBombRejectedByDefault() {
++        for (CompressionAlgorithm alg : ALGS) {
++            String jwe = jwe(new byte[8 * MIB], alg)
++            CompressionCodecResolver resolver = new CompressionCodecResolver() {
++                @Override
++                CompressionCodec resolveCompressionCodec(Header header) throws CompressionException {
++                    return (CompressionCodec) alg
++                }
++            }
++            assertExceeded {
++                Jwts.parser().decryptWith(PAIR.getPrivate()).setCompressionCodecResolver(resolver).build()
++                        .parseEncryptedContent(jwe)
++            }
++        }
++    }
++
++    @Test
++    void testCompressedJweWithinDefaultLimit() {
++        for (CompressionAlgorithm alg : ALGS) {
++            String jwe = Jwts.builder().subject('alice').claim('data', 'x' * 10000).compressWith(alg)
++                    .encryptWith(PAIR.getPublic(), Jwts.KEY.RSA_OAEP_256, Jwts.ENC.A128GCM).compact()
++            def claims = Jwts.parser().decryptWith(PAIR.getPrivate()).build().parseEncryptedClaims(jwe).getPayload()
++            assertEquals 'alice', claims.getSubject()
++            assertEquals 10000, ((String) claims.get('data')).length()
++        }
++    }
++
++    @Test
++    void testConfiguredLimit() {
++        byte[] content = new byte[2 * MIB]
++        for (CompressionAlgorithm alg : ALGS) {
++            String jwe = jwe(content, alg)
++            def parser = Jwts.parser().decryptWith(PAIR.getPrivate()).maxDecompressedSize(2 * MIB).build()
++            assertArrayEquals content, parser.parseEncryptedContent(jwe).getPayload()
++            try {
++                Jwts.parser().decryptWith(PAIR.getPrivate()).maxDecompressedSize(2 * MIB - 1).build()
++                        .parseEncryptedContent(jwe)
++                fail()
++            } catch (CompressionException expected) {
++                assertTrue expected.getMessage().startsWith(
++                        "Decompressed payload exceeds the maximum allowed size of ${2 * MIB - 1} bytes.")
++            }
++        }
++    }
++
++    @Test
++    void testLimitDisabled() {
++        byte[] content = new byte[8 * MIB]
++        for (CompressionAlgorithm alg : ALGS) {
++            def parser = Jwts.parser().decryptWith(PAIR.getPrivate()).maxDecompressedSize(0).build()
++            assertArrayEquals content, parser.parseEncryptedContent(jwe(content, alg)).getPayload()
++        }
++    }
++}
+diff --git a/impl/src/test/groovy/io/jsonwebtoken/impl/compression/DecompressionLimitTest.groovy b/impl/src/test/groovy/io/jsonwebtoken/impl/compression/DecompressionLimitTest.groovy
+new file mode 100644
+index 0000000..6804981
+--- /dev/null
++++ b/impl/src/test/groovy/io/jsonwebtoken/impl/compression/DecompressionLimitTest.groovy
+@@ -0,0 +1,227 @@
++/*
++ * Copyright © 2026 jsonwebtoken.io
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package io.jsonwebtoken.impl.compression
++
++import io.jsonwebtoken.CompressionException
++import io.jsonwebtoken.Jwts
++import io.jsonwebtoken.impl.io.Streams
++import io.jsonwebtoken.io.CompressionAlgorithm
++import org.junit.Test
++
++import java.util.zip.Deflater
++import java.util.zip.DeflaterOutputStream
++
++import static org.junit.Assert.*
++
++/**
++ * @since 0.13.0-donation.1
++ */
++class DecompressionLimitTest {
++
++    private static final long MIN = DecompressionLimit.DEFAULT_MIN_SIZE
++
++    private static final List<CompressionAlgorithm> ALGS = [Jwts.ZIP.DEF, Jwts.ZIP.GZIP]
++
++    private static byte[] compress(CompressionAlgorithm alg, byte[] data) {
++        return ((AbstractCompressionAlgorithm) alg).compress(data)
++    }
++
++    private static void assertExceeded(long max, Closure c) {
++        try {
++            c.call()
++            fail()
++        } catch (CompressionException expected) {
++            assertTrue expected.getMessage(), expected.getMessage().startsWith(
++                    "Decompressed payload exceeds the maximum allowed size of $max bytes.")
++        }
++    }
++
++    @Test
++    void testDefaults() {
++        assertEquals 256000L, MIN
++        assertEquals 10L, DecompressionLimit.DEFAULT_RATIO
++    }
++
++    @Test(expected = IllegalArgumentException)
++    void testNegative() {
++        DecompressionLimit.of(-1)
++    }
++
++    @Test
++    void testDefaultMaxSize() {
++        def limit = DecompressionLimit.DEFAULT
++        assertEquals MIN, limit.getMaxSize(0)
++        assertEquals MIN, limit.getMaxSize(MIN / 10 as long)
++        assertEquals MIN * 10, limit.getMaxSize(MIN)
++        assertEquals Long.MAX_VALUE, limit.getMaxSize(Long.MAX_VALUE)
++    }
++
++    @Test
++    void testFixedMaxSize() {
++        assertEquals 100L, DecompressionLimit.of(100).getMaxSize(Long.MAX_VALUE)
++    }
++
++    @Test
++    void testUnlimitedMaxSize() {
++        assertEquals Long.MAX_VALUE, DecompressionLimit.of(0).getMaxSize(0)
++    }
++
++    @Test
++    void testDefaultAllowsMinimum() {
++        byte[] data = new byte[(int) MIN]
++        for (CompressionAlgorithm alg : ALGS) {
++            assertArrayEquals data, DecompressionLimit.DEFAULT.decompress(alg, compress(alg, data))
++        }
++    }
++
++    @Test
++    void testDefaultRejectsHighlyCompressedBytes() {
++        for (CompressionAlgorithm alg : ALGS) {
++            byte[] compressed = compress(alg, new byte[(int) (MIN + 1)])
++            assertExceeded(MIN) { DecompressionLimit.DEFAULT.decompress(alg, compressed) }
++        }
++    }
++
++    @Test
++    void testDefaultRejectsHighlyCompressedStream() {
++        for (CompressionAlgorithm alg : ALGS) {
++            byte[] compressed = compress(alg, new byte[8 * 1024 * 1024])
++            InputStream is = DecompressionLimit.DEFAULT.decompress(alg, Streams.of(compressed))
++            assertExceeded(MIN) { Streams.bytes(is, 'read') }
++            assertExceeded(MIN) { is.read() }
++            assertExceeded(MIN) { is.skip(1) }
++        }
++    }
++
++    @Test
++    void testDefaultAllowsTenTimesCompressedSize() {
++        Random random = new Random(1)
++        byte[] data = new byte[(int) (MIN * 2)]
++        random.nextBytes(data) // incompressible: decompressed size is about the compressed size
++        for (CompressionAlgorithm alg : ALGS) {
++            assertArrayEquals data, DecompressionLimit.DEFAULT.decompress(alg, compress(alg, data))
++        }
++    }
++
++    @Test
++    void testFixedLimit() {
++        def limit = DecompressionLimit.of(100)
++        for (CompressionAlgorithm alg : ALGS) {
++            assertArrayEquals new byte[100], limit.decompress(alg, compress(alg, new byte[100]))
++            assertExceeded(100) { limit.decompress(alg, compress(alg, new byte[101])) }
++        }
++    }
++
++    @Test
++    void testFixedLimitAboveDefault() {
++        byte[] data = new byte[(int) (MIN * 4)]
++        def limit = DecompressionLimit.of(MIN * 4)
++        for (CompressionAlgorithm alg : ALGS) {
++            assertArrayEquals data, limit.decompress(alg, compress(alg, data))
++        }
++    }
++
++    @Test
++    void testUnlimited() {
++        byte[] data = new byte[(int) (MIN * 4)]
++        def limit = DecompressionLimit.of(0)
++        for (CompressionAlgorithm alg : ALGS) {
++            assertArrayEquals data, limit.decompress(alg, compress(alg, data))
++            assertArrayEquals data, Streams.bytes(limit.decompress(alg, Streams.of(compress(alg, data))), 'read')
++        }
++    }
++
++    @Test
++    void testMarkResetNotSupported() {
++        InputStream is = DecompressionLimit.DEFAULT.decompress(Jwts.ZIP.DEF, Streams.of(compress(Jwts.ZIP.DEF, new byte[10])))
++        assertFalse is.markSupported()
++        is.mark(1)
++        try {
++            is.reset()
++            fail()
++        } catch (IOException expected) {
++            assertEquals 'mark/reset not supported', expected.getMessage()
++        }
++    }
++
++    @Test
++    void testDeflateBackCompatFallbackIsLimited() {
++        ByteArrayOutputStream baos = new ByteArrayOutputStream()
++        DeflaterOutputStream dos = new DeflaterOutputStream(baos, new Deflater(Deflater.BEST_COMPRESSION), 512, true)
++        dos.write(new byte[(int) (MIN * 4)])
++        dos.flush() // sync flush without finish: only the 0.10.6 back-compat logic can read it
++        byte[] compressed = baos.toByteArray()
++        assertExceeded(MIN) { DecompressionLimit.DEFAULT.decompress(Jwts.ZIP.DEF, compressed) }
++        assertArrayEquals new byte[(int) (MIN * 4)], DecompressionLimit.of(0).decompress(Jwts.ZIP.DEF, compressed)
++    }
++
++    @Test
++    void testInvalidCompressedBytes() {
++        try {
++            DecompressionLimit.DEFAULT.decompress(Jwts.ZIP.GZIP, 'not gzip'.getBytes('UTF-8'))
++            fail()
++        } catch (CompressionException expected) {
++            assertTrue expected.getMessage().startsWith('Decompression failed.')
++        }
++    }
++
++    @Test
++    void testSingleByteReadAndSkipWithinLimit() {
++        InputStream is = DecompressionLimit.DEFAULT.decompress(Jwts.ZIP.DEF, Streams.of(compress(Jwts.ZIP.DEF, new byte[3])))
++        assertEquals 0, is.read()
++        assertEquals 1L, is.skip(1)
++        assertEquals 0, is.read()
++        assertEquals Streams.EOF, is.read()
++    }
++
++    @Test
++    void testInvalidDeflateBytes() {
++        try {
++            DecompressionLimit.DEFAULT.decompress(Jwts.ZIP.DEF, 'not deflate'.getBytes('UTF-8'))
++            fail()
++        } catch (CompressionException expected) {
++            assertTrue expected.getMessage().startsWith('Decompression failed.')
++        }
++    }
++
++    @Test
++    void testTruncatedGzipBytes() {
++        byte[] compressed = compress(Jwts.ZIP.GZIP, new byte[1000])
++        byte[] truncated = Arrays.copyOf(compressed, compressed.length - 10)
++        try {
++            DecompressionLimit.DEFAULT.decompress(Jwts.ZIP.GZIP, truncated)
++            fail()
++        } catch (CompressionException expected) {
++            assertTrue expected.getMessage().startsWith('Decompression failed.')
++        }
++    }
++
++    @Test
++    void testDeflateBackCompatLimit() {
++        def alg = new DeflateCompressionAlgorithm()
++        byte[] compressed = alg.compress(new byte[1000])
++        assertArrayEquals new byte[1000], alg.doDecompressBackCompat(compressed, 1000)
++        assertExceeded(999) { alg.doDecompressBackCompat(compressed, 999) }
++    }
++
++    @Test
++    void testDeflateBackCompatPublicApiUnchanged() {
++        def alg = new DeflateCompressionAlgorithm()
++        byte[] data = new byte[(int) (MIN * 4)]
++        assertArrayEquals data, alg.doDecompressBackCompat(alg.compress(data))
++        assertArrayEquals data, alg.decompress(alg.compress(data))
++    }
++}
+diff --git a/impl/src/test/groovy/io/jsonwebtoken/impl/io/StreamsTest.groovy b/impl/src/test/groovy/io/jsonwebtoken/impl/io/StreamsTest.groovy
+index d11fd0a..127e648 100644
+--- a/impl/src/test/groovy/io/jsonwebtoken/impl/io/StreamsTest.groovy
++++ b/impl/src/test/groovy/io/jsonwebtoken/impl/io/StreamsTest.groovy
+@@ -15,6 +15,7 @@
+  */
+ package io.jsonwebtoken.impl.io
+ 
++import io.jsonwebtoken.CompressionException
+ import io.jsonwebtoken.impl.lang.Bytes
+ import org.junit.Test
+ 
+@@ -24,6 +25,23 @@ import static org.junit.Assert.*
+ 
+ class StreamsTest {
+ 
++    @Test
++    void runDoesNotWrapCompressionException() {
++        def ex = new CompressionException('foo')
++        def c = new Callable() {
++            @Override
++            Object call() throws Exception {
++                throw ex
++            }
++        }
++        try {
++            Streams.run(c, 'bar')
++            fail()
++        } catch (CompressionException expected) {
++            assertSame ex, expected
++        }
++    }
++
+     @Test
+     void runWrapsExceptionAsRuntimeIOException() {
+         def ex = new RuntimeException('foo')
+diff --git a/pom.xml b/pom.xml
+index ca1c9e2..4cb3386 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -19,7 +19,7 @@
+ 
+     <groupId>io.jsonwebtoken</groupId>
+     <artifactId>jjwt-root</artifactId>
+-    <version>0.13.0</version>
++    <version>0.13.0-donation.1</version>
+     <name>JJWT</name>
+     <description>JSON Web Token support for the JVM and Android</description>
+     <packaging>pom</packaging>
+diff --git a/tdjar/pom.xml b/tdjar/pom.xml
+index 99f70cb..56a278a 100644
+--- a/tdjar/pom.xml
++++ b/tdjar/pom.xml
+@@ -21,7 +21,7 @@
+     <parent>
+         <groupId>io.jsonwebtoken</groupId>
+         <artifactId>jjwt-root</artifactId>
+-        <version>0.13.0</version>
++        <version>0.13.0-donation.1</version>
+         <relativePath>../pom.xml</relativePath>
+     </parent>
+ 
