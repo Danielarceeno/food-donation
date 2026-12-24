@@ -1,5 +1,6 @@
 package com.example.donation.security;
 
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
@@ -25,10 +26,26 @@ public class JwtTokenProvider {
     private long validityInMilliseconds;
 
     private SecretKey secretKey;
+    private JwtParser parser;
 
     @PostConstruct
     public void init() {
         this.secretKey = Keys.hmacShaKeyFor(secretKeyString.getBytes(StandardCharsets.UTF_8));
+        // Só usamos JWS sem compressão. Desabilita zip e JWE para que um token não possa
+        // esgotar a memória ao ser descomprimido (CVE-2026-142242, sem versão corrigida do jjwt).
+        this.parser =
+                Jwts.parser()
+                        .verifyWith(secretKey)
+                        .zip()
+                        .clear()
+                        .and()
+                        .enc()
+                        .clear()
+                        .and()
+                        .key()
+                        .clear()
+                        .and()
+                        .build();
     }
 
     public String createToken(Authentication authentication) {
@@ -45,17 +62,12 @@ public class JwtTokenProvider {
     }
 
     public String getUsername(String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+        return parser.parseSignedClaims(token).getPayload().getSubject();
     }
 
     public boolean validateToken(String token) {
         try {
-            Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
+            parser.parseSignedClaims(token);
             return true;
         } catch (Exception e) {
             log.debug("Token JWT inválido ou expirado: {}", e.getMessage());
